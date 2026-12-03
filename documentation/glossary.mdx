@@ -1,0 +1,21 @@
+---
+title: "Glossary"
+description: "Terms used across the TxLINE documentation"
+---
+
+## Merkle Proof
+
+A Merkle proof is a short list of hashes that proves one record belongs to a large set, checked against a single published hash instead of a copy of the whole set.
+
+**The tree.** Each record is hashed to form a leaf. Pairs of leaves are hashed together, then pairs of those results, and so on until one hash remains: the root. Changing any record changes its leaf, every hash above it, and so the root.
+
+**The proof.** To prove one leaf, you need its sibling hash at each level on the way up, and which side each sibling is on. In TxLINE payloads these are the proof nodes' `hash` and `isRightSibling` fields. A verifier starts from the leaf, hashes it with each sibling in turn, and checks that the result equals the published root. For a million records that is about 20 hashes. A valid proof for a record that is not in the tree would need a hash collision, so it cannot be forged.
+
+**In TxLINE.** TxODDS publishes the roots of its data batches on Solana, in the `daily_scores_roots` and `daily_batch_roots` accounts. The validation endpoints return a record with its proof, and the TxLINE program checks the proof in two parts:
+
+1. `validateFixtureForTree` checks `mainTreeProof`, from the fixture's summary up to the root published on-chain, and records the result in a `worker_ticket`.
+2. `validateStatV4` or `validateOddsV4` checks the rest, from the stat or odds leaf up to the fixture's sub-tree root.
+
+When you request several stats, `multiproofHashes` and `leafIndices` prove all of their leaves together, sharing the hashes their paths have in common, and `rawMask` marks which stats are zero.
+
+The proof shows the data is what TxODDS published. The backend co-signature checked alongside it shows the payload came from TxODDS. See [On-Chain Validation](/documentation/examples/onchain-validation#v4-validation).
