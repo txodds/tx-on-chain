@@ -19,7 +19,8 @@
             "pages": [
               "documentation/quickstart",
               "documentation/subscription-tiers",
-              "documentation/faq"
+              "documentation/faq",
+              "documentation/glossary"
             ]
           },
           {
