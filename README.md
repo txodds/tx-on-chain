@@ -10,7 +10,7 @@ TxLINE is a hybrid Solana on-chain and TxODDS hosted off-chain system. It suppor
 
    - The data is canonicalised so that all fixtures, odds, or scores are provably unique and can be validated on-chain using cryptographic proofs based on Merkle roots for batches of respective data published to the Solana blockchain.
    - The data is delivered in a request-response or streaming form.
-   - Subscriptions are established on-chain with `subscribe(serviceLevelId, durationWeeks)` and activated off-chain with time-limited API tokens. Free World Cup and International Friendlies tiers do not require a TxL purchase; paid tiers use TxL.
+   - Subscriptions are established on-chain with `subscribe(serviceLevelId, durationWeeks)` and activated off-chain with time-limited API tokens. The free World Cup and International Friendlies tier does not require a TxL purchase; paid tiers use TxL.
 
 **Prediction-based trading** Sophisticated and highly general binary options Trading that allows users to:
 
@@ -36,7 +36,7 @@ This validation is based on the mathematical property of Merkle roots such that 
 
 Essentialy the data access layer (use case 1) allows users to front-run their trading activity (use case 2), being fully informed about actual fixture changes, odds, and score events in near real-time--with settlement available as soon as the data is fully confirmed by the published on-chain batch signatures--typically as soon as the current 5-minute interval ends and the corresponding phase of the game arrives, or at the end of the previous completed game phase if the prediction period corresponds to the 'completion phase' (such as Q3 break or break before overtime 2) of the previous active phase.
 
-## Coverage and Free Tiers
+## Coverage and Free Tier
 
 Current coverage and pricing are documented in the hosted docs:
 
@@ -87,7 +87,7 @@ The following diagram shows how users typically move from subscription setup to 
 Use one network consistently. Devnet subscribe transactions must use the devnet API host (`https://txline-dev.txodds.com`), and mainnet subscribe transactions must use the mainnet API host (`https://txline.txodds.com`).
 
 1. **Start a guest session** - call `POST /auth/guest/start` on the matching TxLINE host to receive the guest JWT.
-2. **Purchase TxL if needed** - paid tiers use `POST /api/guest/purchase/quote`, followed by local transaction verification and signing. Free World Cup tiers do not require a TxL purchase.
+2. **Purchase TxL if needed** - paid tiers use `POST /api/guest/purchase/quote`, followed by local transaction verification and signing. The free World Cup tier does not require a TxL purchase.
 3. **Subscribe on-chain** - call `program.methods.subscribe(serviceLevelId, durationWeeks)` with the `pricing_matrix` PDA and `token_treasury_v2` PDA/vault accounts.
 4. **Activate API access** - sign `${txSig}:${selectedLeagues.join(",")}:${jwt}` with the subscription wallet, then call `POST /api/token/activate` on the matching TxLINE host. For the free standard bundle, `selectedLeagues = []`, so the exact signed message is `${txSig}::${jwt}`.
 5. **Call data APIs** - send `Authorization: Bearer <guest-jwt>` and `X-Api-Token: <activated-api-token>` on fixtures, odds, and scores requests.
