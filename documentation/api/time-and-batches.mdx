@@ -62,7 +62,7 @@ Some endpoints only reach so far forward or back.
 | Endpoint | Window |
 |----------|--------|
 | `GET /api/fixtures/snapshot` | Fixtures starting on `startEpochDay` or within the 30 days after it. `startEpochDay` defaults to today. |
-| `GET /api/fixtures-schedule` | Fixtures starting at or after `afterTs`, which defaults to now and can be at most two weeks in the past. |
+| `GET /api/fixtures-schedule` | Fixtures starting after `afterTs`, which defaults to now and can be at most two weeks in the past. |
 | `GET /api/scores/historical/{fixtureId}` | Fixtures that started between two weeks and six hours ago. |
 
 ## Sequence Numbers

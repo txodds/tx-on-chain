@@ -10,6 +10,10 @@ TxLINE streams odds and scores updates as [Server-Sent Events](https://html.spec
 | Odds | `GET /api/odds/stream` | One odds record, as returned by the odds endpoints |
 | Scores | `GET /api/scores/stream` | One scores record, as returned by the scores endpoints |
 
+<Info>
+**Book the fixtures you stream.** Both streams deliver a fixture's updates only to a wallet that has booked it with `book_fixture`, even when your subscription bundle covers the fixture. See [Booking Fixtures](/documentation/examples/booking-fixtures).
+</Info>
+
 ## Request
 
 | Header or parameter | Required | Value |
@@ -48,7 +52,7 @@ Heartbeats keep the connection open while no data is flowing. They are not recor
 
 ## Quiet Streams
 
-An open stream with only heartbeats is healthy. It means no covered fixture is producing updates at that moment. Check the [Schedule](/documentation/scores/schedule) for live and upcoming fixtures, and use the batch or historical endpoints for data from finished fixtures.
+An open stream with only heartbeats is healthy. It means no fixture you have booked is producing updates at that moment. If you expected data, first check that your wallet has booked the fixture. Check the [Schedule](/documentation/scores/schedule) for live and upcoming fixtures, and use the batch or historical endpoints for data from finished fixtures.
 
 ## Resuming and Reconnecting
 

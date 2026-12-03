@@ -51,11 +51,11 @@ Crypto Wallet: Yes. A Solana wallet is strictly required for all tiers—includi
 
 ## Booking Fixtures
 
-**How does booking a fixture relate to a subscription?** A subscription gives access to the fixtures in its league and market bundle. Booking a fixture with `book_fixture` pays its competition's price in TxL once, 0 for free-tier competitions, and grants scores and odds access to it whether or not your bundle covers it. Access is denied only when a fixture is neither in your bundle nor booked.
+**How does booking a fixture relate to a subscription?** A subscription gives access to the fixtures in its league and market bundle. Booking a fixture with `book_fixture` pays its competition's price in TxL once, 0 for free-tier competitions, and is needed to stream its odds and scores, whether or not your bundle covers it. It also opens the fixture's snapshot and update endpoints when your bundle does not cover it; those are denied only when a fixture is neither in your bundle nor booked.
 
 **Do I need a booking to validate data on-chain?** Yes. `validate_odds_v4` and `validate_stat_v4` require your wallet's `fixture_ticket` for the fixture. Validations are not charged per call and have no call limit.
 
-**Do I need a booking for a fixture my subscription already covers?** To read its data, no. To validate its data on-chain, yes. The validation instructions check only for the wallet's `fixture_ticket`, not for a subscription bundle.
+**Do I need a booking for a fixture my subscription already covers?** To read its snapshots and updates, no. To stream its odds and scores, or to validate its data on-chain, yes: the streams and the validation instructions check for the wallet's `fixture_ticket`, not for a subscription bundle.
 
 **Can I book the same fixture twice?** No. A repeat `book_fixture` for the same wallet and fixture fails with `FixtureAlreadyBooked` and transfers no TxL.
 
