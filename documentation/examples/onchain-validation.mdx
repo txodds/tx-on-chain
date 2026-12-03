@@ -291,7 +291,7 @@ function buildBackendEd25519Ix(program: Program<Txoracle>, typeName: string, pay
 
 ### V4 Stat Validation
 
-`GET /api/scores/stat-validation-v4` takes `fixtureId`, `seq`, and a comma-separated `statKeys`. Use a real `seq` from an observed score record. The response is `{ payload, signature }`:
+`GET /api/scores/stat-validation-v4` takes `fixtureId`, `seq`, and a comma-separated `statKeys`. Use a real `seq` from an observed score record. The response is `{ version, payload, signature }`, where `version` is `"v2"`:
 
 | Field | Meaning |
 |-------|---------|
@@ -299,7 +299,7 @@ function buildBackendEd25519Ix(program: Program<Txoracle>, typeName: string, pay
 | `payload.eventStatRoot` | 32-byte root of the event stats tree. |
 | `payload.fixtureProof` | Proof nodes from the event stats root to the fixture sub-tree root. |
 | `payload.leaves` | One entry per proven stat, in the order of `statKeys`: `stat` (`key`, `value`, `period`) and an `isZero` flag. Leaves are proven through the multiproof and `rawMask`. |
-| `payload.rawMask` | 512-byte zero-mask, hex or base64. Absent or `null` when no mask applies. |
+| `payload.rawMask` | Zero-mask, an array of 512 bytes. Absent or `null` when no mask applies. |
 | `payload.multiproofHashes`, `payload.leafIndices` | Multiproof over the leaves. |
 | `payload.summary` | Fixture summary (`fixtureId`, `updateStats`, `eventStatsSubTreeRoot`), used to stage the `worker_ticket`. |
 | `payload.mainTreeProof` | Proof nodes from the fixture summary up to the scores root. |
@@ -375,7 +375,7 @@ const statInput = {
     multiproofHashes: toProofNodes(payload.multiproofHashes),
     leafIndices: payload.leafIndices,
     leaves: payload.leaves.map((leaf: any) => ({ stat: leaf.stat, isZero: leaf.isZero })),
-    rawMask: payload.rawMask ? Array.from(Buffer.from(payload.rawMask, payload.rawMask.length === 1024 ? "hex" : "base64")) : null,
+    rawMask: payload.rawMask ?? null,
   },
 };
 const strategy = {
@@ -519,6 +519,7 @@ A transaction that confirms does not mean the proof matched or the predicate hel
 |-------|---------|
 | `payload.ts` | Timestamp used to derive the `daily_batch_roots` epoch day. |
 | `payload.oddsSnapshot` | The odds update (`FixtureId`, `MessageId`, `Ts`, `Bookmaker`, `BookmakerId`, `SuperOddsType`, `GameState`, `InRunning`, `MarketParameters`, `MarketPeriod`, `PriceNames`, `Prices`). |
+| `payload.oddsLeafHash` | SHA-256 of the Borsh-encoded `Odds` struct built from `oddsSnapshot`, an array of 32 bytes. Computing it yourself, as below, checks that the hash matches the odds you were sent. |
 | `payload.summary` | Batch summary (`fixtureId`, `updateStats`, `oddsSubTreeRoot`), used to stage the `worker_ticket`. |
 | `payload.subTreeProof` | Proof nodes from the odds leaf to `oddsSubTreeRoot`. |
 | `payload.mainTreeProof` | Proof nodes from the batch summary up to the batch root. |
