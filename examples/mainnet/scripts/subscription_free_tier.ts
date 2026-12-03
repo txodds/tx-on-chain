@@ -1,4 +1,4 @@
-// Demo subscription and data access for free tier (World Cup)
+// Demo subscription and data access for free tier
 
 // Run from the project root using this command
 // TOKEN_MINT_ADDRESS=Zhw9TVKp68a1QrftncMSd6ELXKDtpVMNuMGr1jNwdeL ANCHOR_PROVIDER_URL="https://api.mainnet-beta.solana.com" ANCHOR_WALLET="_keys/testuser-wallet.json" ts-node examples/mainnet/scripts/subscription_free_tier.ts
@@ -36,7 +36,7 @@ async function main() {
     tokenMint,
     rpc,
     programId,
-    12,
+    1,
     4,
     [],
     undefined,  // Alternatively, use a working JWT token here

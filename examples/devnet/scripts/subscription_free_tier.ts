@@ -1,4 +1,4 @@
-// Demo subscription and data access for free tier (World Cup)
+// Demo subscription and data access for free tier
 
 // Run from the project root using this command
 // TOKEN_MINT_ADDRESS=4Zao8ocPhmMgq7PdsYWyxvqySMGx7xb9cMftPMkEokRG ANCHOR_PROVIDER_URL="https://api.devnet.solana.com" ANCHOR_WALLET="_keys/testuser-wallet-2.json" ts-node examples/devnet/scripts/subscription_free_tier.ts

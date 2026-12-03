@@ -8,15 +8,18 @@ description: "Real-time odds and scores updates via Server-Sent Events"
 </Info>
 
 <Info>
-**Prerequisites**: Complete [Quickstart activation](/documentation/quickstart) first. The snippets assume `jwt` is the guest JWT from `/auth/guest/start` and `apiToken` is the value returned by `/api/token/activate`.
+**Prerequisites**: Complete [Quickstart activation](/documentation/quickstart) first, and [book each fixture](/documentation/examples/booking-fixtures) you want to stream: the streams carry only booked fixtures, even within your subscription bundle. The snippets assume `jwt` is the guest JWT from `/auth/guest/start` and `apiToken` is the value returned by `/api/token/activate`.
 </Info>
 
 ## Stream Expectations
 
-An open SSE connection means your credentials and stream request are accepted. It does not guarantee that a covered fixture is producing data at that exact moment.
+[Streaming](/documentation/api/streaming) describes the stream protocol: request headers, event types, and resuming with `Last-Event-ID`. This page shows it in code.
+
+An open SSE connection means your credentials and stream request are accepted. It does not guarantee that a booked fixture is producing data at that exact moment.
 
 If the stream opens but you only see heartbeats or no data messages for a while:
 
+- Confirm your wallet has booked the fixture. Unbooked fixtures are never streamed.
 - Check [Scores Schedule](/documentation/scores/schedule) for active or upcoming covered fixtures.
 - Keep the stream open during a covered live fixture window.
 - Use `/api/scores/historical/{fixtureId}` when you need replay data for a completed fixture within the historical availability window.

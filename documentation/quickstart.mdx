@@ -12,12 +12,12 @@ TxLINE provides cryptographically verifiable sports data through a hybrid Solana
 ## Getting Started
 
 <Info>
-**Want to try for free?** Use service levels 1 or 12 for instant access with no payment required.
+**Want to try for free?** Use service level 1 for instant access with no payment required.
 </Info>
 
 Choose the path that matches your use case:
 
-- **Free tier path**: Use service levels 1 or 12. No TxL purchase is required.
+- **Free tier path**: Use service level 1. No TxL purchase is required.
 - **Paid subscription path**: Continue below to purchase TxL if needed, subscribe on-chain, and activate an API token.
 
 <Info>
@@ -25,7 +25,7 @@ The snippets below show the required integration pieces. To run them in your own
 </Info>
 
 <Note>
-Free tiers do not require a TxL purchase, but the on-chain `subscribe` transaction still needs SOL for Solana transaction fees and any account rent. On devnet, fund your wallet with a devnet SOL airdrop before subscribing.
+The free tier does not require a TxL purchase, but the on-chain `subscribe` transaction still needs SOL for Solana transaction fees and any account rent. On devnet, fund your wallet with a devnet SOL airdrop before subscribing.
 </Note>
 
 ## Select Your Network
@@ -44,9 +44,10 @@ import txoracleIdl from "./idl/txoracle.json"; // Use the matching mainnet/devne
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   TOKEN_2022_PROGRAM_ID,
+  createAssociatedTokenAccountIdempotentInstruction,
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
-import { Connection, PublicKey, SystemProgram } from "@solana/web3.js";
+import { Connection, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
 import axios from "axios";
 import nacl from "tweetnacl";
 
@@ -103,7 +104,7 @@ For a runnable devnet version of the activation and stream flow, use the scripts
 ## Purchase TxL (Optional)
 
 <Info>
-**Note**: Purchasing TxL tokens is optional. We offer free tiers with no payment required. View all [subscription tiers](/documentation/subscription-tiers) to see free and premium options.
+**Note**: Purchasing TxL tokens is optional. We offer a free tier with no payment required. View all [subscription tiers](/documentation/subscription-tiers) to see free and premium options.
 </Info>
 
 In order to purchase TxL, your wallet will need to be funded with USDT. If you don't have USDT on Solana, you can swap for it using [Jupiter](https://jup.ag/) or another exchange.
@@ -230,7 +231,7 @@ Your TxL token account stays frozen before and after a purchase. Only `txoracle`
 
 ## Subscribe On-Chain
 
-Subscribe to TxLINE on-chain after choosing a service level. Paid tiers require TxL; the free tiers (service levels 1 and 12) do not require a TxL purchase. Choose between a standard subscription or a custom league selection.
+Subscribe to TxLINE on-chain after choosing a service level. Paid tiers require TxL; the free tier (service level 1) does not require a TxL purchase. Choose between a standard subscription or a custom league selection.
 
 Derive the shared accounts once before using either subscription tab:
 
@@ -260,6 +261,25 @@ const userTokenAccount = getAssociatedTokenAddressSync(
   TOKEN_2022_PROGRAM_ID,
   ASSOCIATED_TOKEN_PROGRAM_ID
 );
+```
+
+`subscribe` and `book_fixture` need your TxL token account to exist, even on the free tier, where no TxL moves. Create it before subscribing if it does not exist yet:
+
+```typescript
+if (!(await connection.getAccountInfo(userTokenAccount))) {
+  await provider.sendAndConfirm(
+    new Transaction().add(
+      createAssociatedTokenAccountIdempotentInstruction(
+        provider.wallet.publicKey,
+        userTokenAccount,
+        provider.wallet.publicKey,
+        txlTokenMint,
+        TOKEN_2022_PROGRAM_ID,
+        ASSOCIATED_TOKEN_PROGRAM_ID
+      )
+    )
+  );
+}
 ```
 
 <Tabs>
@@ -382,8 +402,8 @@ If a data request returns `401`, renew the guest JWT from the same network host 
 
 ## Next Steps
 
-- View the complete [API Reference](/api-reference/authentication/start-a-new-guest-session) to explore all available endpoints
+- Read [Using the API](/documentation/api/introduction) for hosts, credentials, batches, streams, and errors, then explore the endpoints in the API Reference
 - Check out [Subscription Tiers](/documentation/subscription-tiers) for pricing and plan options
-- [Book a fixture](/documentation/examples/booking-fixtures) before you validate its data on-chain, or to access a fixture outside your subscription bundle
+- [Book a fixture](/documentation/examples/booking-fixtures) to stream its odds and scores (needed even within your subscription bundle), to get scores and odds for a fixture outside your bundle, and to validate a fixture's stats and odds on-chain
 - Run the [Runnable Devnet Examples](/documentation/examples/devnet-examples) for end-to-end devnet activation, booking, streaming, and validation
 - Use [Troubleshooting](/documentation/examples/troubleshooting) to diagnose activation, streaming, and validation errors

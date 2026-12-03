@@ -19,20 +19,19 @@ TxLINE offers flexible data access subscriptions, each available with configurab
   <Tab title="Mainnet">
     | ID | Bundle | Delay | Price/28 Days |
     |---------|--------|-------|------------|
-    | 1 | NFL, MLS, Premier League, World Cup & Int Friendlies | 60 seconds | Free |
-    | 12 | NFL, MLS, Premier League, World Cup & Int Friendlies | Real-time | Free |
+    | 1 | NFL, MLS, English Premier League (EPL) & Int Friendlies | Real-time | Free |
   </Tab>
 
   <Tab title="Devnet">
     | ID | Bundle | Delay | Price/28 Days |
     |---------|--------|-------|------------|
-    | 1 | NFL, MLS, Premier League, World Cup & Int Friendlies | 120 seconds | Free |
+    | 1 | NFL, MLS, English Premier League (EPL) & Int Friendlies | 120 seconds | Free |
   </Tab>
 </Tabs>
 
 ## Paid Tiers
 
-For paid tiers, [contact us](mailto:hello@txodds.com) for specifics. We will tailor a subscription to your requirements, or provide a schedule of competitions so you can use our endpoints programmatically.
+For paid tiers, [contact us](mailto:hello@txodds.com) for specifics. On mainnet, NCAA football and basketball scores are delayed 60 seconds on every tier. We will tailor a subscription to your requirements, or provide a schedule of competitions so you can use our endpoints programmatically.
 
 <Info>
 **Subscription Duration**: Subscriptions must be purchased in multiples of 4 weeks (28 days). Minimum term is 4 weeks and maximum term is 52 weeks.
@@ -40,7 +39,7 @@ For paid tiers, [contact us](mailto:hello@txodds.com) for specifics. We will tai
 
 ## Per-Fixture Booking
 
-Data for a fixture outside your subscription bundle can be unlocked by booking that fixture with TxL instead of subscribing. A booked fixture grants scores and odds access for that fixture and the right to validate it on-chain. Each fixture is booked once per wallet at its competition's price. See [Booking Fixtures](/documentation/examples/booking-fixtures).
+Data for a fixture outside your subscription bundle can be unlocked by booking that fixture with TxL instead of subscribing. A booked fixture grants scores and odds access for that fixture, its odds and scores streams, and the right to validate it on-chain. Streaming a fixture needs a booking even when your subscription covers it. Each fixture is booked once per wallet at its competition's price. Fixtures in the free tier's competitions cost 0 TxL. See [Booking Fixtures](/documentation/examples/booking-fixtures).
 
 ## Confirm
 

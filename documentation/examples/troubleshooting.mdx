@@ -72,7 +72,7 @@ When running the repository examples in `examples/devnet`, confirm:
 | `401 Unauthorized` on data endpoints | Missing or expired guest JWT | Request a fresh guest JWT from the same host and retry with the same `X-Api-Token` |
 | `403 Access denied` on data endpoints | Invalid API token, expired subscription, wrong network token, or insufficient subscription permissions | Confirm the `X-Api-Token` came from the same network and subscription bundle |
 | `Invalid public key input` | Placeholder value was not replaced with a real Solana public key | Replace all placeholders with the program ID, TxL mint, and wallet public key for the selected network |
-| SSE connection opens but no data messages arrive | The stream can be healthy even when no covered fixture is actively producing updates | Check the [Schedule](/documentation/scores/schedule), keep the stream open, or use historical endpoints for completed fixtures |
+| SSE connection opens but no data messages arrive | The stream can be healthy even when no booked fixture is actively producing updates. Streams carry only fixtures your wallet has booked, even within your bundle | Confirm the fixture is booked, check the [Schedule](/documentation/scores/schedule), keep the stream open, or use historical endpoints for completed fixtures |
 | `/api/scores/stat-validation-v4` called with `seq=0` or a random `seq` | The sequence was treated as a placeholder instead of coming from a real score record | Get a score record from snapshot, updates, historical data, or the scores stream, then pass that record's observed `Seq` or `seq` value |
 | `InvalidMainTreeProof` during validation | Timestamp, epoch day PDA, proof decoding, or fixture/update selection mismatch | Derive `daily_scores_roots` or `daily_batch_roots` from `payload.ts`, the timestamp passed to `validateFixtureForTree`, decode hashes to exactly 32 bytes, and verify you are using the intended fixture and sequence |
 | V4 validation confirms but returns `false` | Either the proof did not match the published root, or the strategy's predicate did not hold for the proven values. The instruction returns `false` in both cases instead of failing | Test with an exact predicate against the values in `payload.leaves`. If that also returns `false`, the proof did not match: check the payload, `seq`, and fixture |
@@ -96,11 +96,11 @@ Most data endpoints require both credentials:
 | `Authorization` | `Bearer <guest-jwt>` from `/auth/guest/start` |
 | `X-Api-Token` | Activated API token from `/api/token/activate` |
 
-If the guest JWT expires, request a new JWT from the same network host. You do not need to reactivate the API token unless the subscription or token itself is invalid.
+If the guest JWT expires, request a new JWT from the same network host. You do not need to reactivate the API token unless the subscription or token itself is invalid. See [Authentication](/documentation/api/authentication) for how each credential is issued and renewed, and [Errors](/documentation/api/errors) for every API status code.
 
 ## Stream Debugging
 
-Server-Sent Events streams can send connection-level events, heartbeats, or no data for a period when there is no active covered fixture update.
+Server-Sent Events streams can send connection-level events, heartbeats, or no data for a period when there is no active update for a fixture your wallet has booked.
 
 When debugging streams:
 
