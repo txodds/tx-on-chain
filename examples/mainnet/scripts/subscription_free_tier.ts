@@ -36,7 +36,7 @@ async function main() {
     tokenMint,
     rpc,
     programId,
-    12,
+    1,
     4,
     [],
     undefined,  // Alternatively, use a working JWT token here
