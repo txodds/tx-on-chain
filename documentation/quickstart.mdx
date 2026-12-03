@@ -44,9 +44,10 @@ import txoracleIdl from "./idl/txoracle.json"; // Use the matching mainnet/devne
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   TOKEN_2022_PROGRAM_ID,
+  createAssociatedTokenAccountIdempotentInstruction,
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
-import { Connection, PublicKey, SystemProgram } from "@solana/web3.js";
+import { Connection, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
 import axios from "axios";
 import nacl from "tweetnacl";
 
@@ -260,6 +261,25 @@ const userTokenAccount = getAssociatedTokenAddressSync(
   TOKEN_2022_PROGRAM_ID,
   ASSOCIATED_TOKEN_PROGRAM_ID
 );
+```
+
+`subscribe` and `book_fixture` need your TxL token account to exist, even on the free tier, where no TxL moves. Create it before subscribing if it does not exist yet:
+
+```typescript
+if (!(await connection.getAccountInfo(userTokenAccount))) {
+  await provider.sendAndConfirm(
+    new Transaction().add(
+      createAssociatedTokenAccountIdempotentInstruction(
+        provider.wallet.publicKey,
+        userTokenAccount,
+        provider.wallet.publicKey,
+        txlTokenMint,
+        TOKEN_2022_PROGRAM_ID,
+        ASSOCIATED_TOKEN_PROGRAM_ID
+      )
+    )
+  );
+}
 ```
 
 <Tabs>

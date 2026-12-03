@@ -11,7 +11,7 @@ description: "Book a fixture with TxL so your wallet can validate its stats and 
 
 A subscription lets you **read** TxLINE data. A booking lets you **prove** a fixture's data on-chain.
 
-Booking buys your wallet a ticket for one fixture, paid once in TxL. Every on-chain validation of that fixture's stats or odds checks for the ticket. Without it, the validation fails.
+Booking buys your wallet a ticket for one fixture, paid once in TxL at its competition's price. Fixtures in free-tier competitions cost 0 TxL. Every on-chain validation of that fixture's stats or odds checks for the ticket. Without it, the validation fails.
 
 ## What You Need for Each Task
 
@@ -51,7 +51,7 @@ Booking also opens scores and odds data for that fixture. Endpoints such as `GET
 
 <Steps>
   <Step title="Get TxL">
-    Booking is paid in TxL. Buy TxL with USDT as described in [Purchase TxL](/documentation/quickstart#purchase-txl-optional). On devnet, request mock USDT from the program faucet first with [`request_devnet_usdt.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/request_devnet_usdt.ts).
+    Skip this step for a fixture in a free-tier competition: its quote is 0 TxL, so you need no TxL balance, only the TxL token account that [Subscribe On-Chain](/documentation/quickstart#subscribe-on-chain) creates. For other fixtures, buy TxL with USDT as described in [Purchase TxL](/documentation/quickstart#purchase-txl-optional). On devnet, request mock USDT from the program faucet first with [`request_devnet_usdt.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/request_devnet_usdt.ts).
   </Step>
   <Step title="Subscribe and activate">
     Submit `subscribe` and activate an API token as in the [Quickstart](/documentation/quickstart). The booking endpoints need the guest JWT and the activated `X-Api-Token`.
@@ -131,7 +131,7 @@ The response contains:
 |-------|-------------|
 | `payload.user` | Wallet the quote was issued for. |
 | `payload.fixtureId` | Fixture being booked (u32). |
-| `payload.price` | Cost in TxL base units, the mint's smallest denomination. This is the competition's configured price. |
+| `payload.price` | Cost in TxL base units, the mint's smallest denomination. This is the competition's configured price, `0` for free-tier competitions. |
 | `payload.ts` | Quote timestamp. |
 | `payload.validity` | Validity window; `book_fixture` fails with `QuoteExpired` once it has passed. |
 | `signature` | Backend admin Ed25519 signature over the payload. |
@@ -140,7 +140,7 @@ A `404 Not Found` means the fixture does not have both odds and scores available
 
 ## Book On-Chain
 
-`book_fixture` requires an Ed25519 signature-verification instruction from the network's backend admin key immediately before it. The signature is over the SHA-256 hash of the Borsh-encoded `BookFixturePayload`. The `price` is transferred in TxL base units, so the wallet needs at least that balance.
+`book_fixture` requires an Ed25519 signature-verification instruction from the network's backend admin key immediately before it. The signature is over the SHA-256 hash of the Borsh-encoded `BookFixturePayload`. The `price` is transferred in TxL base units, so the wallet needs at least that balance. The wallet's TxL token account must exist even when the price is `0`.
 
 ```typescript
 import { createHash } from "crypto";

@@ -1,0 +1,1561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[DEVNET] TxLINE Onboarding</title>
+<link rel="icon" id="favicon" href="data:,">
+<!--
+  TxLINE onboarding: connect a Solana wallet, get mock USDT (devnet), buy TxL with USDT, and activate a free-tier API key.
+
+  Everything runs in the browser. API calls go straight to the TxLINE servers, transactions go straight to the Solana
+  RPC, and every signature is made by the connected wallet. There is no backend.
+
+  Wallets do not inject into file:// pages. Serve this file over http, for example:
+    npx serve examples/web        (then open http://localhost:3000/txline-onboarding.html)
+    python3 -m http.server -d examples/web 8080
+-->
+<script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.0/lib/index.iife.min.js"
+        integrity="sha384-1/Ll6ABlJDlMx1URcif2stL9Fxod/1rg71YHzGqTl6Bwzi0Vq993Jt/oVLFXfUgQ"
+        crossorigin="anonymous"></script>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --text: #16191d; --muted: #5d6670; --line: #dde1e6;
+  --ok: #157a3c; --ok-bg: #e6f4ea; --bad: #b42318; --bad-bg: #fdecea; --warn: #8a5a00; --warn-bg: #fff4d6;
+  --btn: #16191d; --btn-text: #ffffff; --code-bg: #f0f2f5;
+  --dev: #1d5fd1; --dev-bg: #e7efff; --dev-text: #0e3a8a;
+  --main: #c4161c; --main-bg: #fde8e8; --main-text: #7f0d11;
+  --net: var(--dev); --net-bg: var(--dev-bg); --net-text: var(--dev-text);
+  --amber: #f5a000; --amber-soft: #ffe6a8; --amber-text: #3d2a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1216; --panel: #171b21; --text: #e8ebef; --muted: #9aa4af; --line: #2a3038;
+    --ok: #5fd08a; --ok-bg: #12301f; --bad: #ff8a80; --bad-bg: #3a1513; --warn: #ffcc66; --warn-bg: #3a2c0c;
+    --btn: #e8ebef; --btn-text: #0f1216; --code-bg: #0b0e12;
+    --dev: #5b93ff; --dev-bg: #13213d; --dev-text: #b9cfff;
+    --main: #ff4d4f; --main-bg: #3d1214; --main-text: #ffc9c9;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1216; --panel: #171b21; --text: #e8ebef; --muted: #9aa4af; --line: #2a3038;
+  --ok: #5fd08a; --ok-bg: #12301f; --bad: #ff8a80; --bad-bg: #3a1513; --warn: #ffcc66; --warn-bg: #3a2c0c;
+  --btn: #e8ebef; --btn-text: #0f1216; --code-bg: #0b0e12;
+  --dev: #5b93ff; --dev-bg: #13213d; --dev-text: #b9cfff;
+  --main: #ff4d4f; --main-bg: #3d1214; --main-text: #ffc9c9;
+}
+body[data-net="mainnet"] { --net: var(--main); --net-bg: var(--main-bg); --net-text: var(--main-text); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+/* A frame in the network colour around the whole viewport, so the network is visible wherever you scroll */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  border: 6px solid var(--net);
+}
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
+a { color: var(--net); }
+
+.banner {
+  position: sticky; top: 0; z-index: 40; background: var(--net); color: #fff;
+  padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between;
+}
+body[data-net="mainnet"] .banner {
+  background: repeating-linear-gradient(-45deg, var(--main), var(--main) 18px, #9e1015 18px, #9e1015 36px);
+}
+.banner .net-name { font-weight: 800; font-size: 20px; letter-spacing: .06em; }
+.banner .net-note { font-weight: 600; }
+.banner button { background: #fff; color: #111; border: 0; }
+
+main { max-width: 860px; margin: 0 auto; padding: 20px 16px 80px; }
+h1 { font-size: 24px; margin: 8px 0 4px; }
+.lede { color: var(--muted); margin: 0 0 16px; }
+
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--net);
+  border-radius: 10px; padding: 16px; margin: 14px 0;
+}
+.card h2 { font-size: 17px; margin: 0 0 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.card .step { color: var(--muted); font-weight: 600; }
+.card p { margin: 6px 0; }
+.card.disabled { opacity: .75; }
+.chip {
+  display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px;
+  background: var(--net-bg); color: var(--net-text); border: 1px solid var(--net);
+}
+
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+label { font-weight: 600; font-size: 14px; }
+input[type=text], input[type=number], input[type=url], select {
+  font: inherit; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  min-width: 0;
+}
+input.wide { flex: 1 1 260px; }
+button {
+  font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 7px; border: 1px solid var(--btn);
+  background: var(--btn); color: var(--btn-text); cursor: pointer;
+}
+button.secondary { background: transparent; color: var(--text); border-color: var(--line); }
+button.net-action { background: var(--net); border-color: var(--net); color: #fff; }
+button.danger { background: var(--main); border-color: var(--main); color: #fff; }
+input.narrow { width: 120px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+
+.alert { border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+.alert.warn { background: var(--warn-bg); color: var(--warn); }
+.alert.bad { background: var(--bad-bg); color: var(--bad); }
+.alert.ok { background: var(--ok-bg); color: var(--ok); }
+.alert.net { background: var(--net-bg); color: var(--net-text); border: 1px solid var(--net); }
+
+.checks { list-style: none; padding: 0; margin: 8px 0; }
+.checks li { padding: 2px 0; }
+.checks li::before { content: "• "; color: var(--muted); }
+.checks li.pass::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+.checks li.fail::before { content: "✗ "; color: var(--bad); font-weight: 700; }
+.checks li.run::before { content: "● "; color: var(--amber); }
+
+/* In-flight requests: whatever is waiting on a wallet, the TxLINE API, or the RPC flashes amber */
+@keyframes amber-flash {
+  0%, 100% { background-color: var(--amber); box-shadow: 0 0 0 0 var(--amber); }
+  50% { background-color: var(--amber-soft); box-shadow: 0 0 0 5px rgba(245, 160, 0, .35); }
+}
+@keyframes amber-text-flash {
+  0%, 100% { background-color: var(--amber-soft); }
+  50% { background-color: transparent; }
+}
+.inflight { animation: amber-flash 1s ease-in-out infinite; }
+button.inflight, button.inflight:disabled {
+  opacity: 1; color: var(--amber-text); border-color: var(--amber); background-color: var(--amber);
+}
+dd.inflight, span.inflight, .checks li.run {
+  animation: amber-text-flash 1s ease-in-out infinite; border-radius: 4px; color: var(--amber-text);
+}
+.card.busy { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+/* Guided progress: the next section has a ring in the network colour, finished sections are ticked */
+.card.current { box-shadow: 0 0 0 3px var(--net), 0 8px 24px rgba(0, 0, 0, .12); }
+.card h2 .status {
+  margin-left: auto; font-size: 12px; font-weight: 800; letter-spacing: .04em; padding: 2px 10px; border-radius: 999px;
+}
+.status.done { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+.status.next { background: var(--net); color: #fff; border: 1px solid var(--net); }
+.status.skipped { color: var(--muted); border: 1px dashed var(--muted); }
+.phase {
+  display: flex; align-items: center; gap: 8px; margin: 8px 0; padding: 8px 10px; border-radius: 7px;
+  border: 1px solid var(--amber); color: var(--amber-text); font-weight: 600;
+}
+.phase::before, .inflight-badge::before {
+  content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--amber);
+  animation: amber-flash 1s ease-in-out infinite;
+}
+.phase.inflight::before { animation: none; background: var(--amber-text); }
+.banner > div:first-child { flex: 0 1 auto; min-width: 0; }
+.inflight-badge {
+  display: block; flex: 0 1 auto; min-width: 0; margin-left: auto; padding: 4px 12px; border-radius: 999px;
+  background: var(--amber); color: var(--amber-text); font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.inflight-badge::before { display: inline-block; vertical-align: -1px; margin-right: 8px; background: var(--amber-text); }
+.banner button { flex: none; }
+@media (min-width: 700px) { .banner { flex-wrap: nowrap; } }
+@media (max-width: 699px) { .inflight-badge { order: 3; flex-basis: 100%; margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .inflight, dd.inflight, span.inflight, .checks li.run, .phase::before, .inflight-badge::before { animation: none; }
+  .phase { background: var(--amber-soft); }
+}
+
+.secret {
+  display: block; background: var(--code-bg); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px;
+  overflow-wrap: anywhere; white-space: pre-wrap; margin: 4px 0 8px;
+}
+.wallets { display: flex; flex-wrap: wrap; gap: 8px; }
+.wallets button { display: flex; align-items: center; gap: 8px; }
+.wallets img { width: 20px; height: 20px; border-radius: 4px; }
+
+#log {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; max-height: 320px;
+  overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0;
+}
+#log .err { color: var(--bad); }
+#log .ok { color: var(--ok); }
+
+dialog {
+  border: 0; border-radius: 12px; padding: 0; max-width: min(560px, calc(100vw - 32px)); width: 100%;
+  background: var(--panel); color: var(--text);
+}
+dialog::backdrop { background: rgba(0,0,0,.6); }
+dialog .head { background: var(--main); color: #fff; padding: 12px 16px; font-weight: 800; font-size: 18px; }
+dialog .body { padding: 16px; }
+dialog .foot { display: flex; gap: 8px; justify-content: flex-end; padding: 0 16px 16px; flex-wrap: wrap; }
+.hidden { display: none !important; }
+details summary { cursor: pointer; color: var(--muted); }
+</style>
+</head>
+<body data-net="devnet">
+
+<div class="banner" role="status" aria-live="polite">
+  <div>
+    <span class="net-name" id="bannerName">DEVNET</span>
+    <span class="net-note" id="bannerNote">Test network. Tokens have no real value.</span>
+  </div>
+  <span id="inflightBadge" class="inflight-badge hidden" aria-hidden="true"></span>
+  <button id="switchNetBtn" type="button">Switch to MAINNET</button>
+</div>
+<div id="phase" class="phase inflight hidden" role="status" aria-live="polite"></div>
+
+<main>
+  <h1>TxLINE onboarding</h1>
+  <p class="lede">
+    Connect a Solana wallet, get USDT, buy TxL, and activate a free-tier API key. This page has no server of its own:
+    it calls the TxLINE API and the Solana RPC directly, and your wallet makes every signature.
+  </p>
+
+  <div id="mainnetWarning" class="alert bad hidden">
+    <strong>You are on Solana MAINNET.</strong> Every transaction spends real SOL, and buying TxL spends real USDT.
+    Transactions cannot be reversed. Before each transaction, the page shows a summary for you to confirm.
+  </div>
+
+  <!-- Network details -->
+  <section class="card" id="netCard">
+    <h2>Network <span class="chip" id="netChip">DEVNET</span></h2>
+    <dl class="kv">
+      <dt>Solana RPC</dt><dd><span class="mono" id="rpcShown"></span> <span id="rpcStatus"></span></dd>
+      <dt>TxLINE host</dt><dd class="mono" id="apiShown"></dd>
+      <dt>Program</dt><dd class="mono" id="programShown"></dd>
+      <dt>TxL mint</dt><dd class="mono" id="txlShown"></dd>
+      <dt>USDT mint</dt><dd class="mono" id="usdtShown"></dd>
+    </dl>
+    <details>
+      <summary>Change RPC URL</summary>
+      <div class="row">
+        <input type="url" class="wide mono" id="rpcInput" placeholder="https://..." aria-label="RPC URL">
+        <button class="secondary" type="button" id="rpcSaveBtn">Use this RPC</button>
+      </div>
+      <p class="lede">The page checks the RPC's genesis hash and refuses to send transactions if the RPC belongs to a
+        different network than the one selected.</p>
+    </details>
+  </section>
+
+  <!-- Step 1 -->
+  <section class="card" id="step1">
+    <h2><span class="step">1</span> Connect a wallet <span class="chip net-chip">DEVNET</span></h2>
+    <p>Any Solana wallet that supports the Wallet Standard works: Phantom, Solflare, Backpack, MetaMask (Solana), and others.</p>
+    <div class="row" id="connectRow"><button class="net-action" type="button" id="connectBtn">Connect wallet</button></div>
+    <p id="chooseWallet" class="hidden">Choose a wallet:</p>
+    <div id="walletList" class="wallets"></div>
+    <div id="noWallets" class="alert warn hidden">
+      No Solana wallet found. Install a wallet extension and reload. Wallets do not load into pages opened from
+      <code>file://</code>: serve this page over http, for example <code>npx serve examples/web</code>.
+    </div>
+    <div id="connected" class="hidden">
+      <dl class="kv">
+        <dt>Wallet</dt><dd id="walletName"></dd>
+        <dt>Address</dt><dd class="mono"><a id="walletAddr" target="_blank" rel="noopener"></a></dd>
+        <dt>SOL</dt><dd id="balSol">–</dd>
+        <dt>USDT</dt><dd id="balUsdt">–</dd>
+        <dt>TxL</dt><dd id="balTxl">–</dd>
+      </dl>
+      <div class="row">
+        <button class="secondary" type="button" id="refreshBtn">Refresh balances</button>
+        <button class="secondary" type="button" id="disconnectBtn">Disconnect</button>
+        <button class="secondary devnet-only" type="button" id="airdropBtn">Airdrop 1 devnet SOL</button>
+        <a class="devnet-only" href="https://faucet.solana.com/" target="_blank" rel="noopener">Solana devnet faucet</a>
+      </div>
+      <p class="lede">Every step needs a little SOL for transaction fees and account rent.</p>
+    </div>
+  </section>
+
+  <!-- Step 2 -->
+  <section class="card" id="step2">
+    <h2><span class="step">2</span> <span id="step2Title">Get mock USDT</span> <span class="chip net-chip">DEVNET</span></h2>
+    <div class="devnet-only">
+      <p>The TxLINE program on devnet has a faucet that mints 100 mock USDT
+        (<code id="mockUsdtMint"></code>) to your wallet. Mock USDT exists only on devnet and has no value.</p>
+      <div class="row"><button class="net-action" type="button" id="faucetBtn" disabled>Request 100 mock USDT on DEVNET</button></div>
+    </div>
+    <div class="mainnet-only alert warn">
+      There is no USDT faucet on mainnet. To buy TxL you need real USDT (<code>Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB</code>)
+      in this wallet, from an exchange or a swap such as <a href="https://jup.ag/" target="_blank" rel="noopener">Jupiter</a>.
+      The free tier in step 4 needs no USDT or TxL.
+    </div>
+    <div class="row"><button class="secondary skip-btn" type="button" data-skip="step2">Skip: the free tier doesn't need USDT</button></div>
+  </section>
+
+  <!-- Step 3 -->
+  <section class="card" id="step3">
+    <h2><span class="step">3</span> Buy TxL with USDT <span class="chip net-chip">DEVNET</span></h2>
+    <p>The TxLINE server quotes and co-signs a purchase transaction. The page checks every instruction and account in
+      the quote against values it derives itself, then your wallet signs it. 1 USD buys 1,000 TxL. The free tier in step 4 doesn't need TxL.</p>
+    <div class="row">
+      <label for="txlAmount">TxL to buy</label>
+      <input type="number" id="txlAmount" min="1" step="1" value="50" class="narrow">
+      <button class="secondary" type="button" id="quoteBtn" disabled>Get quote</button>
+    </div>
+    <div id="quoteBox" class="hidden">
+      <dl class="kv">
+        <dt>TxL</dt><dd id="qTxl"></dd>
+        <dt>Base cost</dt><dd id="qBase"></dd>
+        <dt>Fee</dt><dd id="qFee"></dd>
+        <dt>Total charged</dt><dd><strong id="qTotal"></strong></dd>
+      </dl>
+      <ul class="checks" id="quoteChecks"></ul>
+      <div class="row"><button class="net-action" type="button" id="buyBtn" disabled>Sign and buy on DEVNET</button></div>
+    </div>
+    <div class="row"><button class="secondary skip-btn" type="button" data-skip="step3">Skip: the free tier doesn't need TxL</button></div>
+  </section>
+
+  <!-- Step 4 -->
+  <section class="card" id="step4">
+    <h2><span class="step">4</span> Get a free-tier API key <span class="chip net-chip">DEVNET</span></h2>
+    <p>This gets a guest JWT, subscribes on-chain to a free service level for 4 weeks (fees only, no TxL), signs the
+      activation message with your wallet, and activates an API key.</p>
+    <div class="row">
+      <label for="serviceLevel">Service level</label>
+      <select id="serviceLevel"></select>
+    </div>
+    <div class="row">
+      <button class="net-action" type="button" id="apiKeyBtn" disabled>Get free API key on DEVNET</button>
+      <button class="secondary" type="button" id="jwtOnlyBtn">Get JWT only</button>
+    </div>
+    <ul class="checks" id="apiSteps"></ul>
+    <div id="credBox" class="hidden">
+      <div class="alert warn">Treat the API key like a password. Anyone who has it can use your subscription.</div>
+      <label>JWT <span class="lede" id="jwtExp"></span></label>
+      <code class="secret" id="jwtOut"></code>
+      <div class="row"><button class="secondary" type="button" data-copy="jwtOut">Copy JWT</button></div>
+      <div id="apiKeyWrap" class="hidden">
+        <label>API key (<code>X-Api-Token</code>)</label>
+        <code class="secret" id="apiKeyOut"></code>
+        <div class="row">
+          <button class="secondary" type="button" data-copy="apiKeyOut">Copy API key</button>
+          <button class="secondary" type="button" id="testKeyBtn">Test the key</button>
+        </div>
+        <label>Example request</label>
+        <code class="secret" id="curlOut"></code>
+        <div class="row"><button class="secondary" type="button" data-copy="curlOut">Copy curl</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Activity log</h2>
+    <pre id="log" aria-live="polite"></pre>
+  </section>
+</main>
+
+<!-- Switching to mainnet -->
+<dialog id="mainnetDialog">
+  <div class="head">Switch to Solana MAINNET</div>
+  <div class="body">
+    <p><strong>On mainnet, every transaction from this page spends real SOL and, for TxL purchases, real USDT.
+      Transactions cannot be reversed.</strong></p>
+    <p>The public mainnet RPC (<code>api.mainnet-beta.solana.com</code>) rejects requests from browsers. Enter your
+      own mainnet RPC URL, from a provider such as Helius, QuickNode, or Triton.</p>
+    <div class="row"><input type="url" class="wide mono" id="mainnetRpcInput" placeholder="https://mainnet.helius-rpc.com/?api-key=..." aria-label="Mainnet RPC URL"></div>
+    <p><label for="mainnetConfirmText">Type <code>MAINNET</code> to confirm</label></p>
+    <div class="row"><input type="text" id="mainnetConfirmText" autocomplete="off" class="wide" aria-label="Type MAINNET"></div>
+    <div id="mainnetDialogError" class="alert bad hidden"></div>
+  </div>
+  <div class="foot">
+    <button class="secondary" type="button" id="mainnetCancel">Stay on devnet</button>
+    <button type="button" class="danger" id="mainnetGo">Switch to MAINNET</button>
+  </div>
+</dialog>
+
+<!-- Confirmation before each mainnet transaction -->
+<dialog id="txDialog">
+  <div class="head">Confirm MAINNET transaction</div>
+  <div class="body">
+    <p><strong>This transaction runs on Solana MAINNET and cannot be reversed.</strong></p>
+    <dl class="kv" id="txDialogDetails"></dl>
+    <p><label><input type="checkbox" id="txDialogAck"> I understand this spends real funds on mainnet</label></p>
+  </div>
+  <div class="foot">
+    <button class="secondary" type="button" id="txCancel">Cancel</button>
+    <button type="button" class="danger" id="txGo" disabled>Continue to wallet</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const { Connection, PublicKey, Transaction, TransactionInstruction, VersionedTransaction, SystemProgram, LAMPORTS_PER_SOL, NONCE_ACCOUNT_LENGTH } = solanaWeb3;
+
+// ---------------------------------------------------------------------------------------------------------------
+// Network configuration, from the published IDLs (idl/txoracle.json for mainnet, examples/devnet/idl for devnet)
+// ---------------------------------------------------------------------------------------------------------------
+const NETWORKS = {
+  devnet: {
+    label: "DEVNET",
+    chain: "solana:devnet",
+    genesisHash: "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+    defaultRpc: "https://api.devnet.solana.com",
+    apiOrigin: "https://txline-dev.txodds.com",
+    programId: "6pW64gN1s2uqjHkn1unFeEjAwJkPGHoppGvS715wyP2J",
+    txlMint: "4Zao8ocPhmMgq7PdsYWyxvqySMGx7xb9cMftPMkEokRG",
+    usdtMint: "ELWTKspHKCnCfCiCiqYw1EDH77k8VCP74dK9qytG2Ujh",
+    backendAdmin: "Ah5xwzHxRYBBV3BWHDCHdfzQJfBehzGQcc7A9QX1DLUB",
+    serviceLevels: [{ id: 1, label: "1: NFL, MLS, English Premier League (EPL) & Int Friendlies (120 s delay)" }],
+    explorerSuffix: "?cluster=devnet",
+  },
+  mainnet: {
+    label: "MAINNET",
+    chain: "solana:mainnet",
+    genesisHash: "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+    defaultRpc: "",
+    apiOrigin: "https://txline.txodds.com",
+    programId: "9ExbZjAapQww1vfcisDmrngPinHTEfpjYRWMunJgcKaA",
+    txlMint: "Zhw9TVKp68a1QrftncMSd6ELXKDtpVMNuMGr1jNwdeL",
+    usdtMint: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    backendAdmin: "54Wot8oX53yKTtfoJwMc8RHrsqL1p6WC71devAoB1GGT",
+    serviceLevels: [{ id: 1, label: "1: NFL, MLS, English Premier League (EPL) & Int Friendlies (real time)" }],
+    explorerSuffix: "",
+  },
+};
+
+const TOKEN_PROGRAM = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+const TOKEN_2022_PROGRAM = new PublicKey("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
+const ATA_PROGRAM = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+const COMPUTE_BUDGET_PROGRAM = new PublicKey("ComputeBudget111111111111111111111111111111");
+
+// Instruction discriminators from the IDL
+const DISC = {
+  requestDevnetFaucet: [49, 178, 104, 8, 23, 120, 186, 21],
+  subscribe: [254, 28, 191, 138, 156, 179, 183, 53],
+  purchase: [198, 251, 223, 9, 31, 184, 166, 188],
+};
+// Account order of purchase_subscription_token_usdt in the IDL
+const PURCHASE_ACCOUNTS = [
+  "buyer", "backend_admin", "usdt_mint", "buyer_usdt_account", "usdt_treasury_vault", "usdt_treasury_pda",
+  "subscription_token_mint", "token_treasury_vault", "token_treasury_pda", "buyer_token_account", "token_program",
+  "token_2022_program", "system_program", "associated_token_program",
+];
+const SUBSCRIPTION_WEEKS = 4;
+const TOKEN_DECIMALS = 6;
+
+// ---------------------------------------------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------------------------------------------
+const state = {
+  net: "devnet",
+  rpcUrl: {},              // per network
+  rpcVerified: false,      // genesis hash of rpcUrl matches the selected network
+  connection: null,
+  wallet: null,            // Wallet Standard wallet
+  account: null,           // Wallet Standard account
+  quote: null,             // { amount, tx, bytes, ok }
+  jwt: null,
+  apiKey: null,
+  subscribeSig: null,
+  epoch: 0,                // bumped on network or account change, so late results from the old one are dropped
+  busy: 0,                 // operations in flight; the network cannot change while any are running
+  balances: { sol: null, usdt: null, txl: null },  // numbers once read, null while unknown
+  skipped: {},             // optional steps the user skipped on this network
+  current: null,           // id of the highlighted next section
+  chooseWallet: false,     // show the wallet chooser (more than one wallet installed)
+};
+const net = () => NETWORKS[state.net];
+const $ = (id) => document.getElementById(id);
+
+function storageGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function storageSet(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Logging
+// ---------------------------------------------------------------------------------------------------------------
+function log(message, kind) {
+  const line = document.createElement("div");
+  if (kind) line.className = kind;
+  const time = new Date().toLocaleTimeString();
+  line.textContent = `${time} [${net().label}] ${message}`;
+  $("log").appendChild(line);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+function logLink(prefix, href, text) {
+  const line = document.createElement("div");
+  line.className = "ok";
+  line.append(`${new Date().toLocaleTimeString()} [${net().label}] ${prefix} `);
+  const a = document.createElement("a");
+  a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = text;
+  line.appendChild(a);
+  $("log").appendChild(line);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+const explorerTx = (sig) => `https://explorer.solana.com/tx/${sig}${net().explorerSuffix}`;
+const explorerAddr = (addr) => `https://explorer.solana.com/address/${addr}${net().explorerSuffix}`;
+
+// ---------------------------------------------------------------------------------------------------------------
+// Network selection and RPC verification
+// ---------------------------------------------------------------------------------------------------------------
+function applyNetworkUi() {
+  const n = net();
+  const isMain = state.net === "mainnet";
+  document.body.dataset.net = state.net;
+  document.title = `[${n.label}] TxLINE Onboarding`;
+  $("bannerName").textContent = n.label;
+  $("bannerNote").textContent = isMain
+    ? "REAL FUNDS. Transactions spend real SOL and USDT and cannot be reversed."
+    : "Test network. Tokens have no real value.";
+  $("switchNetBtn").textContent = isMain ? "Switch to DEVNET" : "Switch to MAINNET";
+  $("mainnetWarning").classList.toggle("hidden", !isMain);
+  $("netChip").textContent = n.label;
+  document.querySelectorAll(".net-chip").forEach((el) => (el.textContent = n.label));
+  document.querySelectorAll(".devnet-only").forEach((el) => el.classList.toggle("hidden", isMain));
+  document.querySelectorAll(".mainnet-only").forEach((el) => el.classList.toggle("hidden", !isMain));
+  $("step2").classList.toggle("disabled", isMain);
+  $("step2Title").textContent = isMain ? "Get USDT" : "Get mock USDT";
+
+  $("faucetBtn").textContent = `Request 100 mock USDT on ${n.label}`;
+  $("buyBtn").textContent = `Sign and buy on ${n.label}`;
+  $("apiKeyBtn").textContent = `Get free API key on ${n.label}`;
+
+  $("apiShown").textContent = n.apiOrigin;
+  $("programShown").textContent = n.programId;
+  $("txlShown").textContent = n.txlMint;
+  $("usdtShown").textContent = n.usdtMint + (isMain ? " (real USDT)" : " (mock USDT)");
+  $("mockUsdtMint").textContent = NETWORKS.devnet.usdtMint;
+  $("rpcShown").textContent = state.rpcUrl[state.net] || "(none)";
+  $("rpcInput").value = state.rpcUrl[state.net] || "";
+
+  const sel = $("serviceLevel");
+  sel.innerHTML = "";
+  n.serviceLevels.forEach((level) => {
+    const opt = document.createElement("option");
+    opt.value = level.id; opt.textContent = level.label;
+    sel.appendChild(opt);
+  });
+
+  // Coloured dot favicon in the network colour
+  const colour = isMain ? "%23c4161c" : "%231d5fd1";
+  $("favicon").href = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='${colour}'/></svg>`;
+  updateButtons();
+}
+
+// web3.js silently retries HTTP 429 with backoff, which turns rate limiting into long stalls and expired blockhashes.
+// This logs it (at most every 30 seconds) so the cause is visible.
+let last429Logged = 0;
+async function rateLimitLoggingFetch(input, init) {
+  const res = await fetch(input, init);
+  if (res.status === 429 && Date.now() - last429Logged > 30000) {
+    last429Logged = Date.now();
+    log(`RPC ${hostOf(String(input))} is rate-limiting this browser (HTTP 429), so requests are being delayed. Use your own RPC URL from a provider such as Helius, QuickNode, or Triton.`, "err");
+  }
+  return res;
+}
+
+async function verifyRpc() {
+  state.rpcVerified = false;
+  state.connection = null;
+  const url = state.rpcUrl[state.net];
+  const status = $("rpcStatus");
+  updateButtons();
+  if (!url) {
+    status.innerHTML = `<span style="color:var(--bad)">✗ no RPC set</span>`;
+    return;
+  }
+  status.innerHTML = `<span class="inflight">checking which network this RPC is…</span>`;
+  const card = status.closest(".card");
+  card.classList.add("busy");
+  try {
+    const connection = new Connection(url, { commitment: "confirmed", fetch: rateLimitLoggingFetch });
+    const genesis = await connection.getGenesisHash().finally(() => card.classList.remove("busy"));
+    if (genesis !== net().genesisHash) {
+      status.innerHTML = `<span style="color:var(--bad)">✗ this RPC is not ${net().label}</span>`;
+      log(`RPC ${url} has genesis hash ${genesis}, which is not ${net().label}. Transactions are blocked.`, "err");
+      return;
+    }
+    state.connection = connection;
+    state.rpcVerified = true;
+    status.innerHTML = `<span style="color:var(--ok)">✓ verified ${net().label}</span>`;
+  } catch (err) {
+    status.innerHTML = `<span style="color:var(--bad)">✗ unreachable</span>`;
+    log(`Could not reach RPC ${url}: ${err.message || err}`, "err");
+    if (/\b403\b/.test(err.message || "")) {
+      log("This RPC refuses requests from browsers. Use your own RPC URL from a provider such as Helius, QuickNode, or Triton.", "err");
+    } else if (/\b429\b/.test(err.message || "")) {
+      log("This RPC is rate-limiting you. Wait a minute, or use your own RPC URL.", "err");
+    }
+  }
+  updateButtons();
+  refreshBalances();
+}
+
+async function setNetwork(name) {
+  if (state.busy) { log("Wait for the current operation to finish before switching network", "err"); return; }
+  state.net = name;
+  state.epoch++;
+  // Credentials and quotes belong to one network, so drop them when the network changes
+  state.quote = null; state.jwt = null; state.apiKey = null; state.subscribeSig = null;
+  $("quoteBox").classList.add("hidden");
+  $("credBox").classList.add("hidden");
+  $("apiSteps").innerHTML = "";
+  $("apiKeyWrap").classList.add("hidden");
+  ["balSol", "balUsdt", "balTxl"].forEach((id) => ($(id).textContent = "–"));
+  state.balances = { sol: null, usdt: null, txl: null };
+  state.skipped = {};
+  applyNetworkUi();
+  if (state.account) setWalletAddressLink();
+  log(`Switched to ${net().label}. JWT, API key, and quote cleared.`, state.net === "mainnet" ? "err" : undefined);
+  await verifyRpc();
+}
+
+$("switchNetBtn").addEventListener("click", () => {
+  if (state.net === "mainnet") { setNetwork("devnet"); return; }
+  $("mainnetRpcInput").value = state.rpcUrl.mainnet || "";
+  $("mainnetConfirmText").value = "";
+  $("mainnetDialogError").classList.add("hidden");
+  $("mainnetDialog").showModal();
+});
+$("mainnetCancel").addEventListener("click", () => $("mainnetDialog").close());
+$("mainnetGo").addEventListener("click", async () => {
+  const err = $("mainnetDialogError");
+  const url = $("mainnetRpcInput").value.trim();
+  if ($("mainnetConfirmText").value.trim() !== "MAINNET") {
+    err.textContent = "Type MAINNET to confirm."; err.classList.remove("hidden"); return;
+  }
+  if (!/^https?:\/\//.test(url)) {
+    err.textContent = "Enter a mainnet RPC URL starting with https://."; err.classList.remove("hidden"); return;
+  }
+  state.rpcUrl.mainnet = url;
+  storageSet("txline.rpc.mainnet", url);
+  $("mainnetDialog").close();
+  await setNetwork("mainnet");
+});
+
+$("rpcSaveBtn").addEventListener("click", async () => {
+  const url = $("rpcInput").value.trim();
+  if (!/^https?:\/\//.test(url)) { log("RPC URL must start with http:// or https://", "err"); return; }
+  state.rpcUrl[state.net] = url;
+  storageSet(`txline.rpc.${state.net}`, url);
+  $("rpcShown").textContent = url;
+  await verifyRpc();
+});
+
+// Asks for an explicit confirmation before each mainnet transaction. Devnet goes straight to the wallet.
+function confirmMainnet(details) {
+  if (state.net !== "mainnet") return Promise.resolve(true);
+  phase("Waiting for you to confirm the mainnet transaction…");
+  const dl = $("txDialogDetails");
+  dl.innerHTML = "";
+  [["Network", "Solana MAINNET"], ["RPC", state.rpcUrl.mainnet], ...details].forEach(([k, v]) => {
+    const dt = document.createElement("dt"); dt.textContent = k;
+    const dd = document.createElement("dd"); dd.textContent = v;
+    dl.append(dt, dd);
+  });
+  $("txDialogAck").checked = false;
+  $("txGo").disabled = true;
+  $("txDialog").showModal();
+  return new Promise((resolve) => {
+    const done = (ok) => {
+      $("txGo").onclick = null; $("txCancel").onclick = null; $("txDialog").onclose = null;
+      $("txDialog").close(); resolve(ok);
+    };
+    $("txGo").onclick = () => done(true);
+    $("txCancel").onclick = () => done(false);
+    $("txDialog").onclose = () => resolve(false);
+  });
+}
+$("txDialogAck").addEventListener("change", (e) => ($("txGo").disabled = !e.target.checked));
+
+// ---------------------------------------------------------------------------------------------------------------
+// Wallet Standard discovery (no wallet-adapter library needed)
+// ---------------------------------------------------------------------------------------------------------------
+const discovered = new Set();
+function isUsableWallet(w) {
+  return w && Array.isArray(w.chains) && w.chains.some((c) => c.startsWith("solana:"))
+    && w.features && w.features["standard:connect"] && w.features["solana:signTransaction"];
+}
+function registerWallets(...wallets) {
+  wallets.forEach((w) => { if (isUsableWallet(w)) discovered.add(w); });
+  renderWallets();
+  // Deferred, because wallets that are already loaded register while this script is still running
+  setTimeout(tryAutoConnect, 0);
+  return () => wallets.forEach((w) => { discovered.delete(w); renderWallets(); });
+}
+const walletApi = Object.freeze({ register: registerWallets });
+window.addEventListener("wallet-standard:register-wallet", (event) => {
+  try { event.detail(walletApi); } catch (err) { console.error(err); }
+});
+window.dispatchEvent(new CustomEvent("wallet-standard:app-ready", { detail: walletApi }));
+
+function renderWallets() {
+  const list = $("walletList");
+  list.innerHTML = "";
+  $("connectRow").classList.toggle("hidden", Boolean(state.account));
+  $("chooseWallet").classList.toggle("hidden", Boolean(state.account) || !state.chooseWallet);
+  if (state.account || !state.chooseWallet) return;
+  [...discovered].forEach((w) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "secondary";
+    if (w.icon) { const img = document.createElement("img"); img.src = w.icon; img.alt = ""; btn.appendChild(img); }
+    btn.append(w.name);
+    btn.disabled = state.busy > 0;
+    btn.addEventListener("click", () =>
+      withBusy(btn, () => connectWallet(w), `Waiting for ${w.name} to approve the connection…`));
+    list.appendChild(btn);
+  });
+}
+setTimeout(() => {
+  if (discovered.size === 0 && !state.account) $("noWallets").classList.remove("hidden");
+}, 1500);
+
+// The step 1 action: connects the only wallet installed, or offers a choice when there are several
+$("connectBtn").addEventListener("click", () => {
+  const wallets = [...discovered];
+  if (wallets.length === 0) {
+    $("noWallets").classList.remove("hidden");
+    log("No Solana wallet found in this browser", "err");
+  } else if (wallets.length === 1) {
+    withBusy($("connectBtn"), () => connectWallet(wallets[0]), `Waiting for ${wallets[0].name} to approve the connection…`);
+  } else {
+    state.chooseWallet = true;
+    renderWallets();
+  }
+});
+
+// Reconnects the wallet used last time without a prompt, if that wallet still trusts this page.
+// Only the remembered wallet is asked, so no other wallet opens a pop-up uninvited.
+let autoConnectTried = false;
+function tryAutoConnect() {
+  if (autoConnectTried || state.account || state.busy) return;
+  const remembered = storageGet("txline.wallet");
+  const wallet = remembered && [...discovered].find((w) => w.name === remembered);
+  if (!wallet) return;
+  autoConnectTried = true;
+  withBusy($("connectBtn"), () => connectWallet(wallet, true), `Reconnecting to ${wallet.name}…`);
+}
+
+async function connectWallet(wallet, silent = false) {
+  try {
+    const { accounts } = await wallet.features["standard:connect"].connect(silent ? { silent: true } : undefined);
+    const account = (accounts && accounts[0]) || wallet.accounts[0];
+    if (!account) {
+      if (silent) { log(`${wallet.name} did not reconnect automatically. Use Connect wallet.`); return; }
+      throw new Error("The wallet returned no accounts");
+    }
+    state.wallet = wallet;
+    state.account = account;
+    state.chooseWallet = false;
+    storageSet("txline.wallet", wallet.name);
+    if (!wallet.chains.includes(net().chain)) {
+      log(`${wallet.name} does not list ${net().chain}. It may show balances from another network, but this page sends every transaction through the ${net().label} RPC above.`, "err");
+    }
+    // One listener at a time, and it ignores events once this wallet is no longer the connected one; a stale listener
+    // otherwise sets an account with no wallet behind it
+    state.walletEventsOff?.();
+    state.walletEventsOff = null;
+    if (wallet.features["standard:events"]) {
+      state.walletEventsOff = wallet.features["standard:events"].on("change", ({ accounts }) => {
+        if (!accounts || state.wallet !== wallet) return;
+        if (accounts.length === 0) { disconnectWallet(false); return; }
+        if (accounts[0].address !== state.account?.address) {
+          state.account = accounts[0];
+          state.epoch++;
+          state.quote = null; state.jwt = null; state.apiKey = null; state.subscribeSig = null;
+          $("quoteBox").classList.add("hidden"); $("credBox").classList.add("hidden");
+          log(`Wallet account changed to ${accounts[0].address}`);
+          showConnected();
+        }
+      });
+    }
+    log(`${silent ? "Reconnected" : "Connected"} ${wallet.name}: ${account.address}`);
+    showConnected();
+  } catch (err) {
+    if (silent) log(`${wallet.name} did not reconnect automatically. Use Connect wallet.`);
+    else log(`Wallet connection failed: ${err.message || err}`, "err");
+  }
+}
+function setWalletAddressLink() {
+  $("walletAddr").textContent = state.account.address;
+  $("walletAddr").href = explorerAddr(state.account.address);
+}
+function showConnected() {
+  $("noWallets").classList.add("hidden");
+  $("connected").classList.remove("hidden");
+  $("walletName").textContent = state.wallet.name;
+  setWalletAddressLink();
+  renderWallets();
+  updateButtons();
+  refreshBalances();
+}
+// The page's state is cleared before the wallet is told, so a connection made while the wallet's disconnect is still
+// pending is not wiped when it completes. When the wallet itself reported having no accounts, it is not told again.
+async function disconnectWallet(tellWallet = true) {
+  const wallet = state.wallet;
+  state.walletEventsOff?.();
+  state.walletEventsOff = null;
+  state.wallet = null; state.account = null; state.quote = null; state.epoch++;
+  state.balances = { sol: null, usdt: null, txl: null };
+  storageSet("txline.wallet", "");
+  $("connected").classList.add("hidden");
+  $("quoteBox").classList.add("hidden");
+  renderWallets();
+  updateButtons();
+  log("Wallet disconnected");
+  if (tellWallet) { try { await wallet?.features["standard:disconnect"]?.disconnect(); } catch { /* ignore */ } }
+}
+$("disconnectBtn").addEventListener("click", () => disconnectWallet());
+
+// One operation runs at a time, so every action is locked while one is in flight
+function updateButtons() {
+  const idle = state.busy === 0;
+  const ready = Boolean(state.wallet && state.account && state.rpcVerified) && idle;
+  $("faucetBtn").disabled = !ready || state.net !== "devnet";
+  $("quoteBtn").disabled = !ready;
+  $("buyBtn").disabled = !ready || !state.quote?.ok;
+  $("apiKeyBtn").disabled = !ready;
+  $("airdropBtn").disabled = !ready || state.net !== "devnet";
+  ["switchNetBtn", "rpcSaveBtn", "disconnectBtn", "jwtOnlyBtn", "testKeyBtn", "refreshBtn"].forEach((id) => ($(id).disabled = !idle));
+  document.querySelectorAll("#walletList button").forEach((b) => (b.disabled = !idle));
+  $("connectBtn").disabled = !idle;
+  updateProgress();
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Guided progress: ticks finished sections and highlights the first one still to do
+// ---------------------------------------------------------------------------------------------------------------
+const STEPS = [
+  { id: "netCard", done: () => state.rpcVerified, label: "✓ Verified" },
+  { id: "step1", done: () => Boolean(state.account), label: "✓ Verified" },
+  { id: "step2", done: () => state.balances.usdt > 0, label: "✓ Done", skippable: true },
+  { id: "step3", done: () => state.balances.txl > 0, label: "✓ Done", skippable: true },
+  { id: "step4", done: () => Boolean(state.apiKey), label: "✓ Done" },
+];
+STEPS.forEach((step) => {
+  const status = document.createElement("span");
+  status.className = "status hidden";
+  $(step.id).querySelector("h2").appendChild(status);
+  step.status = status;
+});
+
+function updateProgress() {
+  let current = null;
+  STEPS.forEach((step) => {
+    const card = $(step.id);
+    const done = step.done();
+    const skipped = !done && step.skippable && state.skipped[step.id];
+    const isCurrent = !current && !done && !skipped;
+    if (isCurrent) current = step.id;
+    card.classList.toggle("current", isCurrent);
+    card.classList.toggle("done", done);
+    step.status.className = `status ${done ? "done" : skipped ? "skipped" : isCurrent ? "next" : "hidden"}`;
+    step.status.textContent = done ? step.label : skipped ? "Skipped" : isCurrent ? "Next" : "";
+  });
+  updateSkipButtons();
+  if (current !== state.current) {
+    const first = state.current === null;
+    state.current = current;
+    // Bring the next section into view when progress moves on, but not on first load
+    if (current && !first) $(current).scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+function updateSkipButtons() {
+  document.querySelectorAll(".skip-btn").forEach((btn) => {
+    const step = STEPS.find((s) => s.id === btn.dataset.skip);
+    btn.closest(".row").classList.toggle("hidden", step.done() || Boolean(state.skipped[step.id]));
+  });
+}
+document.querySelectorAll(".skip-btn").forEach((btn) => btn.addEventListener("click", () => {
+  state.skipped[btn.dataset.skip] = true;
+  log(`Skipped step ${btn.dataset.skip.slice(-1)}`);
+  updateProgress();
+}));
+
+// ---------------------------------------------------------------------------------------------------------------
+// Solana helpers
+// ---------------------------------------------------------------------------------------------------------------
+const enc = new TextEncoder();
+const pk = (s) => new PublicKey(s);
+const owner = () => pk(state.account.address);
+const programPda = (seed, ...extra) =>
+  PublicKey.findProgramAddressSync([enc.encode(seed), ...extra], pk(net().programId))[0];
+const ata = (ownerKey, mint, tokenProgram) =>
+  PublicKey.findProgramAddressSync([ownerKey.toBytes(), tokenProgram.toBytes(), mint.toBytes()], ATA_PROGRAM)[0];
+
+function bytesEqual(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+const toBase64 = (bytes) => { let s = ""; bytes.forEach((b) => (s += String.fromCharCode(b))); return btoa(s); };
+const fromBase64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+function readU64LE(bytes, offset) {
+  let v = 0n;
+  for (let i = 7; i >= 0; i--) v = (v << 8n) | BigInt(bytes[offset + i]);
+  return v;
+}
+
+async function tokenBalance(connection, address, unit) {
+  try {
+    const { value } = await connection.getTokenAccountBalance(address);
+    return { text: `${value.uiAmountString} ${unit}`, amount: Number(value.uiAmountString) };
+  } catch (err) {
+    return /could not find account/i.test(err.message || "")
+      ? { text: `0 ${unit} (no token account yet)`, amount: 0 }
+      : { text: "unavailable (RPC error)", amount: null };
+  }
+}
+
+async function refreshBalances() {
+  if (!state.account || !state.connection) return;
+  // Everything is read from this network's connection, and written only if the network and account are unchanged
+  const epoch = state.epoch; const connection = state.connection; const me = owner(); const n = net();
+  const usdtUnit = state.net === "devnet" ? "mock USDT" : "USDT";
+  const cells = ["balSol", "balUsdt", "balTxl"].map($);
+  state.balanceReads = (state.balanceReads || 0) + 1;
+  cells.forEach((c) => c.classList.add("inflight"));
+  try {
+    const lamports = await connection.getBalance(me);
+    const usdt = await tokenBalance(connection, ata(me, pk(n.usdtMint), TOKEN_PROGRAM), usdtUnit);
+    const txl = await tokenBalance(connection, ata(me, pk(n.txlMint), TOKEN_2022_PROGRAM), "TxL");
+    if (epoch !== state.epoch) return;
+    $("balSol").textContent = `${(lamports / LAMPORTS_PER_SOL).toFixed(4)} SOL`;
+    $("balUsdt").textContent = usdt.text;
+    $("balTxl").textContent = txl.text;
+    state.balances = { sol: lamports / LAMPORTS_PER_SOL, usdt: usdt.amount, txl: txl.amount };
+    updateProgress();
+  } catch (err) {
+    if (epoch !== state.epoch) return;
+    log(`Could not read balances: ${err.message || err}`, "err");
+  } finally {
+    if (--state.balanceReads === 0) cells.forEach((c) => c.classList.remove("inflight"));
+  }
+}
+$("refreshBtn").addEventListener("click", refreshBalances);
+
+// Re-checks that the RPC still belongs to the selected network immediately before anything is sent.
+async function assertNetwork() {
+  if (!state.rpcVerified || !state.connection) throw new Error(`RPC is not verified as ${net().label}`);
+  phase(`Checking the RPC is still ${net().label}…`);
+  const genesis = await state.connection.getGenesisHash();
+  if (genesis !== net().genesisHash) throw new Error(`RPC is no longer ${net().label} (genesis ${genesis})`);
+}
+
+// Has the wallet sign transaction bytes through the Wallet Standard and returns the signed bytes
+async function walletSign(bytes) {
+  const feature = state.wallet.features["solana:signTransaction"];
+  phase(`Waiting for ${state.wallet.name}: approve the transaction in your wallet…`);
+  const [output] = await feature.signTransaction({ account: state.account, transaction: bytes, chain: net().chain });
+  return new Uint8Array(output.signedTransaction);
+}
+
+class BlockhashExpiredError extends Error {}
+
+// Sends signed bytes to the verified RPC and polls until confirmed. "Blockhash not found" is retried while the
+// blockhash is still valid, because a load-balanced RPC such as api.devnet.solana.com can route the send to a node
+// that has not yet seen it. Once the blockhash has expired a BlockhashExpiredError is thrown so the caller can re-sign.
+// Callers run assertNetwork() before signing: a blockhash lasts only about 35 s on devnet, so nothing that is not
+// essential runs between the wallet returning and the send.
+async function sendAndConfirm(signedBytes, lastValidBlockHeight) {
+  let sig;
+  for (let attempt = 1; ; attempt++) {
+    phase(`Sending the transaction to ${hostOf(state.rpcUrl[state.net])}…`);
+    try {
+      sig = await state.connection.sendRawTransaction(signedBytes, { skipPreflight: false, preflightCommitment: "confirmed" });
+      break;
+    } catch (err) {
+      if (/blockhash not found/i.test(err.message || "")) {
+        if (lastValidBlockHeight !== undefined) {
+          const height = await state.connection.getBlockHeight("confirmed");
+          if (height > lastValidBlockHeight) {
+            throw new BlockhashExpiredError(`The transaction's blockhash expired before it reached the network (block height ${height}, valid until ${lastValidBlockHeight})`);
+          }
+        }
+        if (attempt < 6) {
+          phase(`The RPC has not seen the blockhash yet, retrying (${attempt}/5)…`);
+          await new Promise((r) => setTimeout(r, 2000));
+          continue;
+        }
+      }
+      let logs = err.logs;
+      if (!logs && typeof err.getLogs === "function") { try { logs = await err.getLogs(state.connection); } catch { /* none */ } }
+      if (logs && logs.length) log(`Program logs:\n${logs.join("\n")}`, "err");
+      throw err;
+    }
+  }
+  logLink("Sent:", explorerTx(sig), sig);
+  phase(`Waiting for ${net().label} to confirm ${sig.slice(0, 8)}…`);
+  for (let i = 0; i < 60; i++) {
+    const { value } = await state.connection.getSignatureStatuses([sig]);
+    const status = value[0];
+    if (status?.err) throw new Error(`Transaction ${sig} failed: ${JSON.stringify(status.err)}`);
+    if (status && (status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized")) {
+      log(`Confirmed ${sig}`, "ok");
+      return sig;
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  throw new Error(`Transaction ${sig} was not confirmed within 90 seconds. Check the explorer before retrying.`);
+}
+
+// Simulates the instructions before the wallet is asked, so a transaction that would fail is reported with its
+// program logs instead of being shown in the wallet behind a failure warning while the blockhash runs out.
+async function simulate(instructions) {
+  phase("Simulating the transaction…");
+  const tx = new Transaction({ feePayer: owner(), recentBlockhash: PublicKey.default.toBase58() });
+  instructions.forEach((ix) => tx.add(ix));
+  const { value } = await state.connection.simulateTransaction(new VersionedTransaction(tx.compileMessage()), {
+    sigVerify: false, replaceRecentBlockhash: true, commitment: "confirmed",
+  });
+  if (value.err) {
+    if (value.logs?.length) log(`Program logs:\n${value.logs.join("\n")}`, "err");
+    throw new Error(`The transaction would fail (${JSON.stringify(value.err)}), so ${state.wallet.name} was not asked to sign it`);
+  }
+}
+
+// Counts down, in the in-flight status, the time left to approve in the wallet before the blockhash expires. The
+// block rate is measured from the RPC rather than assumed, since it differs between networks. Once the blockhash
+// has expired it stops polling and calls onExpired.
+function watchBlockhash(lastValidBlockHeight, onExpired) {
+  const name = state.wallet.name;
+  let first = null; let stopped = false; let timer;
+  const tick = async () => {
+    try {
+      const height = await state.connection.getBlockHeight("confirmed");
+      const now = Date.now();
+      if (stopped) return;
+      first ??= { height, now };
+      const left = lastValidBlockHeight - height;
+      if (left <= 0) { stopped = true; onExpired(); return; }
+      const perMs = (height - first.height) / (now - first.now);
+      inflight.text = perMs > 0
+        ? `Waiting for ${name}: approve within ${Math.round(left / perMs / 1000)} s, before the blockhash expires…`
+        : `Waiting for ${name}: approve within ${left} blocks, before the blockhash expires…`;
+      inflight.countdown = true;
+      renderPhase();
+    } catch { /* the countdown is advisory */ }
+    if (!stopped) timer = setTimeout(tick, 2000);
+  };
+  tick();
+  return () => { stopped = true; clearTimeout(timer); };
+}
+
+// Builds a transaction from instructions on a recent blockhash, has the wallet sign it, sends it and waits for
+// confirmation. The wallet must approve before the blockhash expires; if it does not, a BlockhashExpiredError is
+// thrown, after up to `attempts` tries with a fresh blockhash.
+async function signSendRecent(instructions, attempts) {
+  for (let attempt = 1; ; attempt++) {
+    phase("Fetching a recent blockhash…");
+    const { blockhash, lastValidBlockHeight } = await state.connection.getLatestBlockhash("confirmed");
+    const tx = new Transaction({ feePayer: owner(), recentBlockhash: blockhash });
+    instructions.forEach((ix) => tx.add(ix));
+    const unsigned = new Uint8Array(tx.serialize({ requireAllSignatures: false, verifySignatures: false }));
+    const signing = walletSign(unsigned);
+    // A wallet request can stay open indefinitely (its window hidden or never shown), so the page stops waiting
+    // once the blockhash has expired; anything the wallet returns after that is discarded unsent.
+    signing.catch(() => {});
+    let expire;
+    const expired = new Promise((_, reject) => { expire = reject; });
+    const stopWatching = watchBlockhash(lastValidBlockHeight, () => expire(new BlockhashExpiredError(
+      `${state.wallet.name} did not return the signed transaction before its blockhash expired, so it was not sent. ` +
+      `Reject the pending request in ${state.wallet.name} (open the extension if no window is showing), then try again.`,
+    )));
+    let signed;
+    try { signed = await Promise.race([signing, expired]); } finally { stopWatching(); }
+    const signedBlockhash = Transaction.from(signed).recentBlockhash;
+    if (signedBlockhash !== blockhash) log(`The wallet replaced the blockhash while signing (${blockhash} → ${signedBlockhash})`, "err");
+    try {
+      return await sendAndConfirm(signed, lastValidBlockHeight);
+    } catch (err) {
+      if (!(err instanceof BlockhashExpiredError) || attempt >= attempts) throw err;
+      log("The blockhash expired before the transaction was sent (it lasts about 35 s on devnet, including the time the wallet takes to open). Approve the new transaction in your wallet as soon as it appears.", "err");
+    }
+  }
+}
+
+// A durable nonce per wallet, at an address derived from it so later visits find it again. Transactions signed
+// against it never expire, so a wallet that is slow to open its approval window cannot make them fail. It is used
+// only for wallets that have missed a blockhash's lifetime, because some wallets (Solflare) take a nonce for a
+// blockhash they cannot find on the selected network and refuse the transaction as being for mainnet.
+const NONCE_SEED = "txline-nonce";
+async function durableNonce() {
+  const me = owner();
+  const address = await PublicKey.createWithSeed(me, NONCE_SEED, SystemProgram.programId);
+  phase("Checking for your nonce account…");
+  let nonce = await state.connection.getNonce(address, "confirmed");
+  if (!nonce) {
+    log("Creating your nonce account, so later transactions do not expire while the wallet opens…");
+    const lamports = await state.connection.getMinimumBalanceForRentExemption(NONCE_ACCOUNT_LENGTH);
+    const create = [
+      SystemProgram.createAccountWithSeed({
+        fromPubkey: me, newAccountPubkey: address, basePubkey: me, seed: NONCE_SEED,
+        lamports, space: NONCE_ACCOUNT_LENGTH, programId: SystemProgram.programId,
+      }),
+      SystemProgram.nonceInitialize({ noncePubkey: address, authorizedPubkey: me }),
+    ];
+    await simulate(create);
+    await signSendRecent(create, 2);
+    // A load-balanced RPC can briefly answer from a node that has not seen the confirmed account yet
+    for (let i = 0; !nonce && i < 5; i++) {
+      if (i) await new Promise((r) => setTimeout(r, 1000));
+      nonce = await state.connection.getNonce(address, "confirmed");
+    }
+    if (!nonce) throw new Error(`Nonce account ${address.toBase58()} was created but could not be read back`);
+  }
+  if (!nonce.authorizedPubkey.equals(me)) throw new Error(`Nonce account ${address.toBase58()} is not controlled by your wallet`);
+  return { address, value: nonce.nonce };
+}
+
+// Wallet names that have missed a blockhash's lifetime, remembered in this browser so later visits go straight to
+// the nonce instead of first waiting out an expiry
+const SLOW_WALLETS_KEY = "txline-slow-wallets";
+function slowWallets() {
+  try { return new Set(JSON.parse(localStorage.getItem(SLOW_WALLETS_KEY)) || []); } catch { return new Set(); }
+}
+function markSlowWallet(name) {
+  const slow = slowWallets(); slow.add(name);
+  try { localStorage.setItem(SLOW_WALLETS_KEY, JSON.stringify([...slow])); } catch { /* remembered for this call only */ }
+}
+
+// Builds a transaction from instructions, has the wallet sign it, sends it and waits for confirmation. It uses a
+// recent blockhash, and switches the wallet to its durable nonce if the wallet misses the blockhash's lifetime.
+async function buildSignSend(instructions) {
+  await assertNetwork();
+  await simulate(instructions);
+  const name = state.wallet.name;
+  if (!slowWallets().has(name)) {
+    try {
+      return await signSendRecent(instructions, 1);
+    } catch (err) {
+      if (!(err instanceof BlockhashExpiredError)) throw err;
+      markSlowWallet(name);
+      log(`${name} did not sign before the blockhash expired, so the transaction was not sent. From now on this page signs ${name}'s transactions against a durable nonce, which does not expire. Reject the earlier request in ${name} if it is still open, then approve the next one.`, "err");
+    }
+  }
+  return signSendNonce(instructions);
+}
+
+// Builds a transaction from instructions on the wallet's durable nonce, has the wallet sign it, sends it and waits
+// for confirmation.
+async function signSendNonce(instructions) {
+  const nonce = await durableNonce();
+  const me = owner();
+  const tx = new Transaction({
+    feePayer: me,
+    nonceInfo: { nonce: nonce.value, nonceInstruction: SystemProgram.nonceAdvance({ noncePubkey: nonce.address, authorizedPubkey: me }) },
+  });
+  instructions.forEach((ix) => tx.add(ix));
+  const unsigned = new Uint8Array(tx.serialize({ requireAllSignatures: false, verifySignatures: false }));
+  const signed = await walletSign(unsigned);
+  const signedTx = Transaction.from(signed);
+  if (signedTx.recentBlockhash !== nonce.value) log(`The wallet replaced the nonce while signing (${nonce.value} → ${signedTx.recentBlockhash})`, "err");
+  // The runtime treats a transaction as durable only while AdvanceNonceAccount (System instruction 4) is its first
+  // instruction; a wallet that prepends its own, such as priority fees, leaves it unsendable
+  const first = signedTx.instructions[0];
+  const advancesFirst = first?.programId.equals(SystemProgram.programId) && first.data.length === 4 && first.data[0] === 4 && first.keys[0]?.pubkey.equals(nonce.address);
+  if (signedTx.recentBlockhash === nonce.value && !advancesFirst) {
+    throw new Error(`${state.wallet.name} moved the nonce advance away from the first instruction while signing (first is now ${first?.programId.toBase58()}), so the transaction cannot be sent`);
+  }
+  return sendAndConfirm(signed);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// In-flight indicator: the button that started the operation and its card flash amber, a status line under the
+// button says what the page is waiting for, and the banner repeats it so it stays visible when scrolled away
+// ---------------------------------------------------------------------------------------------------------------
+const hostOf = (url) => { try { return new URL(url).host; } catch { return url; } };
+const inflight = { text: "", since: 0, timer: null, countdown: false };
+
+function renderPhase() {
+  const secs = Math.floor((Date.now() - inflight.since) / 1000);
+  // A countdown already says how long is left, so the elapsed time would contradict it
+  const text = secs >= 2 && !inflight.countdown ? `${inflight.text} ${secs}s` : inflight.text;
+  $("phase").textContent = text;
+  $("inflightBadge").textContent = text;
+}
+function phase(text) {
+  inflight.text = text; inflight.since = Date.now(); inflight.countdown = false;
+  renderPhase();
+}
+
+async function withBusy(button, fn, firstPhase = "Working…") {
+  state.busy++;
+  const card = button.closest(".card");
+  // After the button's row, or after the wallet list (which is rebuilt on connect)
+  const anchor = button.closest(".row, .wallets") || button;
+  card?.classList.add("busy");
+  button.classList.add("inflight");
+  anchor.after($("phase"));
+  $("phase").classList.remove("hidden");
+  $("inflightBadge").classList.remove("hidden");
+  phase(firstPhase);
+  inflight.timer = setInterval(renderPhase, 500);
+  updateButtons();
+  try { await fn(); }
+  catch (err) { log(err.message || String(err), "err"); }
+  finally {
+    clearInterval(inflight.timer);
+    state.busy--;
+    card?.classList.remove("busy");
+    button.classList.remove("inflight");
+    $("phase").classList.add("hidden");
+    $("inflightBadge").classList.add("hidden");
+    document.body.appendChild($("phase"));
+    updateButtons();
+    refreshBalances();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Devnet SOL airdrop
+// ---------------------------------------------------------------------------------------------------------------
+$("airdropBtn").addEventListener("click", () => withBusy($("airdropBtn"), async () => {
+  if (state.net !== "devnet") throw new Error("Airdrops are devnet only");
+  await assertNetwork();
+  log("Requesting 1 devnet SOL…");
+  phase(`Requesting 1 devnet SOL from ${hostOf(state.rpcUrl.devnet)}…`);
+  try {
+    const sig = await state.connection.requestAirdrop(owner(), LAMPORTS_PER_SOL);
+    logLink("Airdrop sent:", explorerTx(sig), sig);
+  } catch (err) {
+    throw new Error(`Airdrop refused (${err.message || err}). The public devnet faucet is often rate-limited: use https://faucet.solana.com/ instead.`);
+  }
+}));
+
+// ---------------------------------------------------------------------------------------------------------------
+// Step 2: mock USDT from the devnet faucet instruction
+// ---------------------------------------------------------------------------------------------------------------
+$("faucetBtn").addEventListener("click", () => withBusy($("faucetBtn"), async () => {
+  if (state.net !== "devnet") throw new Error("The USDT faucet exists only on devnet");
+  const me = owner(); const n = net(); const usdtMint = pk(n.usdtMint);
+  const ix = new TransactionInstruction({
+    programId: pk(n.programId),
+    keys: [
+      { pubkey: me, isSigner: true, isWritable: true },
+      { pubkey: programPda("faucet_tracker", me.toBytes()), isSigner: false, isWritable: true },
+      { pubkey: usdtMint, isSigner: false, isWritable: true },
+      { pubkey: ata(me, usdtMint, TOKEN_PROGRAM), isSigner: false, isWritable: true },
+      { pubkey: programPda("usdt_treasury"), isSigner: false, isWritable: false },
+      { pubkey: TOKEN_PROGRAM, isSigner: false, isWritable: false },
+      { pubkey: ATA_PROGRAM, isSigner: false, isWritable: false },
+      { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+    ],
+    data: Uint8Array.from(DISC.requestDevnetFaucet),
+  });
+  log("Requesting 100 mock USDT from the devnet faucet…");
+  try {
+    await buildSignSend([ix]);
+  } catch (err) {
+    if (!/"Custom":6058\b/.test(err.message || "")) throw err;
+    // FaucetTracker: 8-byte discriminator, then last_request_time as i64 Unix seconds
+    const tracker = await state.connection.getAccountInfo(programPda("faucet_tracker", me.toBytes()));
+    const last = tracker && tracker.data.length >= 16 ? new Date(Number(new DataView(tracker.data.buffer, tracker.data.byteOffset).getBigInt64(8, true)) * 1000) : null;
+    throw new Error(`The faucet refused this wallet (RateLimitExceeded): it rate-limits requests per wallet${last ? `, and this wallet's last request was at ${last.toLocaleString()}` : ""}. Try again later, or from another wallet.`);
+  }
+  log("Mock USDT received", "ok");
+}));
+
+// ---------------------------------------------------------------------------------------------------------------
+// Guest JWT
+// ---------------------------------------------------------------------------------------------------------------
+async function getJwt() {
+  // A POST with no body and no custom headers, so the browser sends it without a CORS preflight
+  phase(`Requesting a guest JWT from ${hostOf(net().apiOrigin)}…`);
+  const res = await fetch(`${net().apiOrigin}/auth/guest/start`, { method: "POST" });
+  if (!res.ok) throw new Error(`Guest JWT request failed: ${res.status} ${await res.text()}`);
+  const { token } = await res.json();
+  if (!token) throw new Error("Guest JWT response had no token");
+  state.jwt = token;
+  showCredentials();
+  log("Guest JWT obtained", "ok");
+  return token;
+}
+function jwtExpiry(token) {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return payload.exp ? new Date(payload.exp * 1000) : null;
+  } catch { return null; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Step 3: buy TxL with USDT
+// ---------------------------------------------------------------------------------------------------------------
+function renderChecks(listId, checks) {
+  const ul = $(listId);
+  ul.innerHTML = "";
+  checks.forEach(([text, status]) => {
+    const li = document.createElement("li");
+    li.textContent = text;
+    if (status) li.className = status;
+    ul.appendChild(li);
+  });
+}
+
+// Checks a quoted purchase transaction before the wallet signs it: the same rules as verifyTransactionSafety and
+// verifyPurchaseAccounts in examples/devnet/common/users.ts
+function verifyQuote(tx, buyer, amount) {
+  const n = net();
+  const programId = pk(n.programId);
+  const admin = pk(n.backendAdmin);
+  const checks = [];
+  const check = (text, ok) => { checks.push([text, ok ? "pass" : "fail"]); return ok; };
+
+  check("Your wallet pays the fees", tx.feePayer?.equals(buyer));
+  const adminSig = tx.signatures.find((s) => s.publicKey.equals(admin));
+  check(`TxLINE backend (${n.backendAdmin.slice(0, 6)}…) has already signed`, Boolean(adminSig?.signature));
+  const otherSigners = tx.signatures.filter((s) => !s.publicKey.equals(admin) && !s.publicKey.equals(buyer));
+  check("No other signers are required", otherSigners.length === 0);
+
+  const allowed = [programId, COMPUTE_BUDGET_PROGRAM, SystemProgram.programId, TOKEN_PROGRAM, TOKEN_2022_PROGRAM, ATA_PROGRAM];
+  const unknown = tx.instructions.filter((ix) => !allowed.some((p) => p.equals(ix.programId)));
+  check("Only TxLINE, token, system, and compute-budget programs are called", unknown.length === 0);
+
+  const badSigner = tx.instructions.filter((ix) =>
+    ix.keys.some((k) => k.isSigner && k.pubkey.equals(buyer)) && !ix.programId.equals(programId) && !ix.programId.equals(ATA_PROGRAM));
+  check("Your wallet signs only for TxLINE and the token-account program", badSigner.length === 0);
+
+  const oracleIxs = tx.instructions.filter((ix) => ix.programId.equals(programId));
+  if (!check("Exactly one TxLINE instruction", oracleIxs.length === 1)) return { ok: false, checks };
+  const ix = oracleIxs[0];
+  const data = new Uint8Array(ix.data);
+  check("It is purchase_subscription_token_usdt", bytesEqual(data.subarray(0, 8), Uint8Array.from(DISC.purchase)));
+  const quotedAmount = data.length >= 16 ? readU64LE(data, 8) : -1n;
+  check(`It buys exactly ${amount} TxL`, quotedAmount === BigInt(amount));
+
+  const usdtMint = pk(n.usdtMint); const txlMint = pk(n.txlMint);
+  const usdtTreasury = programPda("usdt_treasury"); const tokenTreasury = programPda("token_treasury_v2");
+  const expected = {
+    buyer, backend_admin: admin, usdt_mint: usdtMint,
+    buyer_usdt_account: ata(buyer, usdtMint, TOKEN_PROGRAM),
+    usdt_treasury_vault: ata(usdtTreasury, usdtMint, TOKEN_PROGRAM),
+    usdt_treasury_pda: usdtTreasury, subscription_token_mint: txlMint,
+    token_treasury_vault: ata(tokenTreasury, txlMint, TOKEN_2022_PROGRAM),
+    token_treasury_pda: tokenTreasury,
+    buyer_token_account: ata(buyer, txlMint, TOKEN_2022_PROGRAM),
+    token_program: TOKEN_PROGRAM, token_2022_program: TOKEN_2022_PROGRAM,
+    system_program: SystemProgram.programId, associated_token_program: ATA_PROGRAM,
+  };
+  const mismatched = PURCHASE_ACCOUNTS.filter((name, i) => !ix.keys[i] || !ix.keys[i].pubkey.equals(expected[name]));
+  check(
+    mismatched.length
+      ? `Accounts differ from the derived ones: ${mismatched.join(", ")}`
+      : "USDT comes from your account and TxL goes to your account (all 14 accounts match)",
+    ix.keys.length === PURCHASE_ACCOUNTS.length && mismatched.length === 0,
+  );
+  return { ok: checks.every(([, s]) => s === "pass"), checks };
+}
+
+$("quoteBtn").addEventListener("click", () => withBusy($("quoteBtn"), async () => {
+  const amount = Number($("txlAmount").value);
+  if (!Number.isInteger(amount) || amount < 1) throw new Error("Enter a whole number of TxL, at least 1");
+  state.quote = null;
+  $("quoteBox").classList.add("hidden");
+  const jwt = state.jwt || (await getJwt());
+  log(`Requesting a quote for ${amount} TxL…`);
+  phase(`Requesting a quote for ${amount} TxL from ${hostOf(net().apiOrigin)}…`);
+  const res = await fetch(`${net().apiOrigin}/api/guest/purchase/quote`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${jwt}` },
+    body: JSON.stringify({ buyerPubkey: state.account.address, txlineAmount: amount }),
+  });
+  if (!res.ok) throw new Error(`Quote failed: ${res.status} ${await res.text()}`);
+  const quote = await res.json();
+  const bytes = fromBase64(quote.transactionBase64);
+  const tx = Transaction.from(bytes);
+  phase("Checking the quoted transaction…");
+  const { ok, checks } = verifyQuote(tx, owner(), amount);
+  const unit = state.net === "devnet" ? "mock USDT" : "USDT";
+  $("qTxl").textContent = `${amount} TxL`;
+  $("qBase").textContent = `${quote.baseUsdtCost} ${unit}`;
+  $("qFee").textContent = `${quote.feeUsdtAmount} ${unit}`;
+  $("qTotal").textContent = `${quote.totalUsdtCharged} ${unit}`;
+  renderChecks("quoteChecks", checks);
+  $("quoteBox").classList.remove("hidden");
+  state.quote = { amount, tx, bytes, ok, total: quote.totalUsdtCharged, unit };
+  if (ok) log(`Quote verified: ${amount} TxL for ${quote.totalUsdtCharged} ${unit}`, "ok");
+  else log("Quote failed verification. Do not sign it.", "err");
+}));
+
+$("buyBtn").addEventListener("click", () => withBusy($("buyBtn"), async () => {
+  const q = state.quote;
+  if (!q?.ok) throw new Error("Get and verify a quote first");
+  const confirmed = await confirmMainnet([
+    ["Action", "Buy TxL with USDT"],
+    ["TxL", `${q.amount} TxL`],
+    ["USDT charged", `${q.total} USDT (real)`],
+    ["Wallet", state.account.address],
+  ]);
+  if (!confirmed) { log("Purchase cancelled"); return; }
+  await assertNetwork();
+  const signed = await walletSign(q.bytes);
+  // The backend's signature covers the message, so the wallet must not have changed it
+  const signedTx = Transaction.from(signed);
+  if (!bytesEqual(new Uint8Array(signedTx.serializeMessage()), new Uint8Array(q.tx.serializeMessage()))) {
+    throw new Error("The wallet changed the quoted transaction while signing. Not sending it.");
+  }
+  if (!signedTx.signatures.find((s) => s.publicKey.equals(owner()))?.signature) {
+    throw new Error("The wallet did not sign the transaction");
+  }
+  log("Sending purchase…");
+  await sendAndConfirm(signed);
+  log(`Bought ${q.amount} TxL`, "ok");
+  state.quote = null;
+  $("quoteBox").classList.add("hidden");
+}));
+
+// ---------------------------------------------------------------------------------------------------------------
+// Step 4: free-tier subscription and API key
+// ---------------------------------------------------------------------------------------------------------------
+function showCredentials() {
+  $("credBox").classList.remove("hidden");
+  $("jwtOut").textContent = state.jwt || "";
+  const exp = state.jwt && jwtExpiry(state.jwt);
+  $("jwtExp").textContent = exp ? `(expires ${exp.toLocaleString()})` : "";
+  if (state.apiKey) {
+    $("apiKeyWrap").classList.remove("hidden");
+    $("apiKeyOut").textContent = state.apiKey;
+    $("curlOut").textContent =
+      `curl -H "Authorization: Bearer ${state.jwt}" \\\n     -H "X-Api-Token: ${state.apiKey}" \\\n     "${net().apiOrigin}/api/fixtures/snapshot?competitionId=500001&startEpochDay=${Math.floor(Date.now() / 86400000)}"`;
+  }
+}
+
+$("jwtOnlyBtn").addEventListener("click", () => withBusy($("jwtOnlyBtn"), getJwt, "Requesting a guest JWT…"));
+
+$("apiKeyBtn").addEventListener("click", () => withBusy($("apiKeyBtn"), async () => {
+  const level = Number($("serviceLevel").value);
+  const steps = [
+    ["Get a guest JWT", ""],
+    ["Create your TxL token account if needed", ""],
+    [`Subscribe on-chain to service level ${level} for ${SUBSCRIPTION_WEEKS} weeks`, ""],
+    ["Sign the activation message with your wallet", ""],
+    ["Activate the API key", ""],
+  ];
+  const mark = (i, status) => { steps[i][1] = status; renderChecks("apiSteps", steps); };
+  renderChecks("apiSteps", steps);
+
+  const confirmed = await confirmMainnet([
+    ["Action", `Subscribe to free service level ${level} for ${SUBSCRIPTION_WEEKS} weeks`],
+    ["Cost", "No TxL. Real SOL for fees, token-account rent and, if your wallet is too slow to sign in time, a one-time nonce-account rent."],
+    ["Wallet", state.account.address],
+  ]);
+  if (!confirmed) { log("Subscription cancelled"); renderChecks("apiSteps", []); return; }
+
+  let i = 0;
+  try {
+    mark(i, "run");
+    // A fresh JWT, so it is valid for the activation call that includes it in the signed message
+    const jwt = await getJwt();
+    mark(i++, "pass");
+
+    mark(i, "run");
+    const me = owner(); const n = net(); const txlMint = pk(n.txlMint);
+    const userTokenAccount = ata(me, txlMint, TOKEN_2022_PROGRAM);
+    phase("Checking for your TxL token account…");
+    if (!(await state.connection.getAccountInfo(userTokenAccount))) {
+      log("Creating your TxL token account…");
+      await buildSignSend([new TransactionInstruction({
+        programId: ATA_PROGRAM,
+        keys: [
+          { pubkey: me, isSigner: true, isWritable: true },
+          { pubkey: userTokenAccount, isSigner: false, isWritable: true },
+          { pubkey: me, isSigner: false, isWritable: false },
+          { pubkey: txlMint, isSigner: false, isWritable: false },
+          { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+          { pubkey: TOKEN_2022_PROGRAM, isSigner: false, isWritable: false },
+        ],
+        data: Uint8Array.from([1]), // CreateIdempotent
+      })]);
+    } else {
+      log("TxL token account already exists");
+    }
+    mark(i++, "pass");
+
+    mark(i, "run");
+    const tokenTreasury = programPda("token_treasury_v2");
+    const data = new Uint8Array(11);
+    data.set(DISC.subscribe, 0);
+    new DataView(data.buffer).setUint16(8, level, true);
+    data[10] = SUBSCRIPTION_WEEKS;
+    log(`Subscribing to service level ${level}…`);
+    const txSig = await buildSignSend([new TransactionInstruction({
+      programId: pk(n.programId),
+      keys: [
+        { pubkey: me, isSigner: true, isWritable: true },
+        { pubkey: programPda("pricing_matrix"), isSigner: false, isWritable: false },
+        { pubkey: txlMint, isSigner: false, isWritable: false },
+        { pubkey: userTokenAccount, isSigner: false, isWritable: true },
+        { pubkey: ata(tokenTreasury, txlMint, TOKEN_2022_PROGRAM), isSigner: false, isWritable: true },
+        { pubkey: tokenTreasury, isSigner: false, isWritable: false },
+        { pubkey: TOKEN_2022_PROGRAM, isSigner: false, isWritable: false },
+        { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+        { pubkey: ATA_PROGRAM, isSigner: false, isWritable: false },
+      ],
+      data,
+    })]);
+    state.subscribeSig = txSig;
+    mark(i++, "pass");
+
+    mark(i, "run");
+    const leagues = []; // the standard bundle, so the message is `${txSig}::${jwt}`
+    const message = enc.encode(`${txSig}:${leagues.join(",")}:${jwt}`);
+    const signMessage = state.wallet.features["solana:signMessage"];
+    if (!signMessage) throw new Error(`${state.wallet.name} does not support message signing, which activation needs`);
+    phase(`Waiting for ${state.wallet.name}: approve the activation message in your wallet…`);
+    const [signed] = await signMessage.signMessage({ account: state.account, message });
+    if (signed.signedMessage && !bytesEqual(new Uint8Array(signed.signedMessage), message)) {
+      throw new Error("The wallet signed a different message than the one requested");
+    }
+    const walletSignature = toBase64(new Uint8Array(signed.signature));
+    mark(i++, "pass");
+
+    mark(i, "run");
+    phase(`Activating the API key at ${hostOf(n.apiOrigin)}…`);
+    const res = await fetch(`${n.apiOrigin}/api/token/activate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${jwt}` },
+      body: JSON.stringify({ txSig, walletSignature, leagues }),
+    });
+    const text = await res.text();
+    if (!res.ok) throw new Error(`Activation failed: ${res.status} ${text}`);
+    let apiKey = text;
+    try { const body = JSON.parse(text); apiKey = typeof body === "string" ? body : body.token; } catch { /* plain text */ }
+    if (!apiKey) throw new Error(`Activation response had no token: ${text}`);
+    state.apiKey = apiKey;
+    mark(i++, "pass");
+    showCredentials();
+    log("API key activated", "ok");
+  } catch (err) {
+    mark(i, "fail");
+    throw err;
+  }
+}));
+
+$("testKeyBtn").addEventListener("click", () => withBusy($("testKeyBtn"), async () => {
+  const day = Math.floor(Date.now() / 86400000);
+  const url = `${net().apiOrigin}/api/fixtures/snapshot?competitionId=500001&startEpochDay=${day}`;
+  phase(`Calling ${hostOf(net().apiOrigin)}/api/fixtures/snapshot with your key…`);
+  let res = await fetch(url, { headers: { Authorization: `Bearer ${state.jwt}`, "X-Api-Token": state.apiKey } });
+  if (res.status === 401) {
+    log("JWT expired, getting a new one…");
+    await getJwt();
+    res = await fetch(url, { headers: { Authorization: `Bearer ${state.jwt}`, "X-Api-Token": state.apiKey } });
+  }
+  const body = await res.text();
+  if (!res.ok) throw new Error(`Test request failed: ${res.status} ${body.slice(0, 300)}`);
+  let count = "";
+  try { const parsed = JSON.parse(body); if (Array.isArray(parsed)) count = ` (${parsed.length} fixtures)`; } catch { /* not JSON */ }
+  log(`API key works: GET /api/fixtures/snapshot returned ${res.status}${count}`, "ok");
+}));
+
+document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($(btn.dataset.copy).textContent); log("Copied to clipboard"); }
+  catch { log("Clipboard unavailable: select the text and copy it", "err"); }
+}));
+
+// ---------------------------------------------------------------------------------------------------------------
+// Start on devnet, always
+// ---------------------------------------------------------------------------------------------------------------
+state.rpcUrl.devnet = storageGet("txline.rpc.devnet") || NETWORKS.devnet.defaultRpc;
+state.rpcUrl.mainnet = storageGet("txline.rpc.mainnet") || NETWORKS.mainnet.defaultRpc;
+applyNetworkUi();
+verifyRpc();
+</script>
+</body>
+</html>

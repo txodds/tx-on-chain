@@ -1,0 +1,20 @@
+{
+	"folders": [
+		{
+			"path": "../../.."
+		},
+		{
+			"path": "../../../../tx-oracle-specs"
+		},
+		{
+			"path": "../../../../txline-predict"
+		},
+		{
+			"path": "../../../../misc/accts"
+		}
+	],
+	"settings": {
+		"search.useGlobalIgnoreFiles": true,
+		"search.useParentIgnoreFiles": true
+	}
+}
