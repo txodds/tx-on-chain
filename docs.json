@@ -18,7 +18,6 @@
             "group": "Getting started",
             "pages": [
               "documentation/quickstart",
-              "documentation/subscription-tiers",
               "documentation/faq",
               "documentation/glossary"
             ]
