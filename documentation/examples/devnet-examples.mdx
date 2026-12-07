@@ -45,7 +45,7 @@ Booking a fixture opens its scores and odds and is required before its data can 
     `purchase_tokens_usdt.ts` buys TxL with USDT through a backend-signed quote. Booking is paid in TxL.
   </Step>
   <Step title="Subscribe and fetch data">
-    `subscription_free_tier.ts` subscribes, activates an API token, and fetches fixtures and odds. `show_pricing_matrix.ts` prints the service levels you can subscribe to.
+    `subscription_free_tier.ts` subscribes, activates an API token, and fetches fixtures and odds.
   </Step>
   <Step title="Book a fixture">
     `book_fixture.ts` lists bookable fixtures, requests a quote, and books one fixture. It skips booking when the wallet already holds the ticket.
@@ -63,8 +63,7 @@ Booking a fixture opens its scores and odds and is required before its data can 
 |--------|----------------------|
 | [`request_devnet_usdt.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/request_devnet_usdt.ts) | Requesting mock USDT from the devnet faucet instruction. |
 | [`purchase_tokens_usdt.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/purchase_tokens_usdt.ts) | Buying TxL with USDT: quote, local transaction safety check, signing, and submission. |
-| [`show_pricing_matrix.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/show_pricing_matrix.ts) | Reading and printing the on-chain pricing matrix. |
-| [`subscription_free_tier.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/subscription_free_tier.ts) | Free-tier subscription activation, fixture and odds snapshot fetches. |
+| [`subscription_free_tier.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/subscription_free_tier.ts) | Subscription activation, fixture and odds snapshot fetches. |
 | [`book_fixture.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/book_fixture.ts) | Listing bookable fixtures, fetching a backend-signed quote, and booking a fixture with `book_fixture`. Set `FIXTURE_ID` to choose the fixture. |
 | [`V1_stat_validation_v4.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/V1_stat_validation_v4.ts) | Booking, then `validateFixtureForTree`, co-signed `validateStatV4` with several strategies, `closeWorkerTicket`, and a scores SSE stream. |
 | [`V1_odds_validation_v4.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/V1_odds_validation_v4.ts) | Finding an odds update for a bookable fixture, booking, then `validateFixtureForTree`, co-signed `validateOddsV4`, `closeWorkerTicket`, and an odds SSE stream. |

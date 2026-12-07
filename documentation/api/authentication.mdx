@@ -42,10 +42,7 @@ The message is the transaction signature, the comma-separated league IDs, and th
 ${txSig}:${leagues.join(",")}:${jwt}
 ```
 
-| Subscription | `leagues` | Message signed |
-|--------------|-----------|----------------|
-| Free or standard bundle | `[]` | `${txSig}::${jwt}` |
-| Custom bundle | The league IDs you choose, up to the number purchased | `${txSig}:500001,500005:${jwt}` |
+`leagues` is always `[]`, so the message signed is `${txSig}::${jwt}`.
 
 The request body:
 
@@ -82,7 +79,7 @@ curl -s "https://txline.txodds.com/api/fixtures/snapshot" \
 | Response | Meaning | What to do |
 |----------|---------|------------|
 | `401` | The guest JWT is missing, invalid, or expired | Start a new guest session on the same host and retry with the same API token. You do not need to reactivate. |
-| `403` | The API token is invalid, belongs to the other network, or does not cover the data requested | Check the token and network. For a fixture outside your bundle, [book the fixture](/documentation/examples/booking-fixtures). |
+| `403` | The API token is invalid, belongs to the other network, or does not cover the data requested | Check the token and network, and that you have [booked the fixture](/documentation/examples/booking-fixtures). |
 
 <Warning>
 Never share your guest JWT, API token, or wallet secret key, and redact request headers before posting logs in a support channel.

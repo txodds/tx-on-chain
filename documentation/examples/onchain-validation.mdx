@@ -28,7 +28,7 @@ Use the same network for the API request, IDL/types, program ID, and on-chain ro
 
 ## Before You Validate: Book the Fixture
 
-Validation is tied to booking. Before you validate a fixture's stats or odds, the validating wallet must book that fixture with `book_fixture`. Booking creates a `fixture_ticket` for your wallet and that fixture. `validateStatV4` and `validateOddsV4` check for it and fail without it. This applies even when your subscription bundle already covers the fixture.
+Validation is tied to booking. Before you validate a fixture's stats or odds, the validating wallet must book that fixture with `book_fixture`. Booking creates a `fixture_ticket` for your wallet and that fixture. `validateStatV4` and `validateOddsV4` check for it and fail without it.
 
 - **Book once per fixture,** with the wallet that will sign the validations.
 - **One booking covers every later validation of that fixture,** stats and odds alike, with no per-call fee.

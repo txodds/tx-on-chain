@@ -1,4 +1,4 @@
-// Demonstrate direct fixture booking with TXLINE and data access targeting a service level ID
+// Demonstrate direct fixture booking with TXLINE and data access
 
 // Run from the project root using this command
 // TOKEN_MINT_ADDRESS=4Zao8ocPhmMgq7PdsYWyxvqySMGx7xb9cMftPMkEokRG ANCHOR_PROVIDER_URL="https://api.devnet.solana.com" ANCHOR_WALLET="_keys/testuser-wallet-2.json" ts-node examples/devnet/scripts/V1_odds_validation_v4.ts
@@ -199,7 +199,7 @@ async function main() {
     tokenMint,
     rpc,
     programId,
-    1,
+    1,  // Service levels are deprecated; 1 is a placeholder
     4,
     []
   );

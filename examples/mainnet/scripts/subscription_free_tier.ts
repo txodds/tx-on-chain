@@ -36,7 +36,7 @@ async function main() {
     tokenMint,
     rpc,
     programId,
-    1,
+    1,  // Service levels are deprecated; 1 is a placeholder
     4,
     [],
     undefined,  // Alternatively, use a working JWT token here

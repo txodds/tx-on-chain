@@ -153,11 +153,15 @@
     },
     {
       "source": "/worldcup",
-      "destination": "/documentation/subscription-tiers"
+      "destination": "/documentation/scores/schedule"
     },
     {
       "source": "/subscription-tiers",
-      "destination": "/documentation/subscription-tiers"
+      "destination": "/documentation/examples/booking-fixtures"
+    },
+    {
+      "source": "/documentation/subscription-tiers",
+      "destination": "/documentation/examples/booking-fixtures"
     },
     {
       "source": "/scores/schedule",

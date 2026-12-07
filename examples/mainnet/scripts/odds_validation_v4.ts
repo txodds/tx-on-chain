@@ -1,4 +1,4 @@
-// Demonstrate credit purchasing, fixture booking, and odds validation V4 targeting service level
+// Demonstrate credit purchasing, fixture booking, and odds validation V4
 
 // Run script
 // TOKEN_MINT_ADDRESS=Zhw9TVKp68a1QrftncMSd6ELXKDtpVMNuMGr1jNwdeL ANCHOR_PROVIDER_URL="https://api.mainnet-beta.solana.com" ANCHOR_WALLET="mainnet/keys/testuser-wallet.json" ts-node mainnet/scripts/odds_validation_v4.ts
@@ -201,7 +201,7 @@ async function main() {
     tokenMint,
     rpc,
     programId,
-    1,
+    1,  // Service levels are deprecated; 1 is a placeholder
     4,
     []
   );

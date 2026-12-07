@@ -31,9 +31,9 @@ Fixture records from `GET /api/fixtures/snapshot` carry the fixture's ID, compet
 
 Booking buys your wallet a `fixture_ticket` for one fixture. The ticket:
 
-- Opens the fixture's odds and scores streams. Streaming needs the ticket even when your subscription bundle covers the fixture.
-- Opens the fixture's snapshots and updates when your bundle does not cover it.
-- Enables on-chain validation of the fixture's stats and odds, which also needs the ticket even when your bundle covers the fixture.
+- Opens the fixture's scores and odds snapshots and updates.
+- Opens the fixture's odds and scores streams.
+- Enables on-chain validation of the fixture's stats and odds.
 
 Only fixtures listed by `GET /api/fixtures-schedule` can be booked. Fixture IDs taken from the odds or scores feeds are often not bookable. See [Booking Fixtures](/documentation/examples/booking-fixtures).
 

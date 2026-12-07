@@ -61,13 +61,13 @@ For runnable code, use the examples that match your network and keep the program
 
 ## Activation Message
 
-After `subscribe(serviceLevelId, durationWeeks)` confirms, activate the API token by signing this exact message with the same wallet that submitted the transaction:
+After the `subscribe` transaction confirms, activate the API token by signing this exact message with the same wallet that submitted the transaction:
 
 ```text
 ${txSig}:${selectedLeagues.join(",")}:${jwt}
 ```
 
-For the standard free bundle, `selectedLeagues = []`, so the message is:
+`selectedLeagues` is always `[]`, so the message is:
 
 ```text
 ${txSig}::${jwt}

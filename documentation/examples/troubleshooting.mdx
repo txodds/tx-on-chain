@@ -28,12 +28,12 @@ Never share your guest JWT, activated API token, wallet secret key, or unredacte
 
 Before calling `/api/token/activate`, confirm:
 
-- The on-chain `subscribe(serviceLevelId, durationWeeks)` transaction is confirmed.
+- The on-chain `subscribe` transaction is confirmed.
 - The `txSig` is from the same network as the activation endpoint.
 - The guest JWT came from the same network host.
 - The signing wallet is the same wallet that submitted the `subscribe` transaction.
 - `walletSignature` is a base64-encoded detached signature.
-- `leagues` is `[]` for the standard free tier bundle.
+- `leagues` is `[]`.
 
 The activation message is:
 
@@ -70,9 +70,9 @@ When running the repository examples in `examples/devnet`, confirm:
 | `504 Gateway Timeout` from `/api/token/activate` | Often a network mismatch, such as a devnet transaction sent to the mainnet activation host, or a backend timeout | Confirm `txSig`, guest JWT, program ID, and activation URL are all mainnet or all devnet |
 | `403 signature verification failed` | Wrong signing preimage, wrong wallet, wrong signature encoding, or wrong JWT host | Sign the exact message string, use the subscribe wallet, send base64 detached signature, and use the matching network JWT |
 | `401 Unauthorized` on data endpoints | Missing or expired guest JWT | Request a fresh guest JWT from the same host and retry with the same `X-Api-Token` |
-| `403 Access denied` on data endpoints | Invalid API token, expired subscription, wrong network token, or insufficient subscription permissions | Confirm the `X-Api-Token` came from the same network and subscription bundle |
+| `403 Access denied` on data endpoints | Invalid API token, expired subscription, wrong network token, or the fixture is not booked | Confirm the `X-Api-Token` came from the same network, and [book the fixture](/documentation/examples/booking-fixtures) |
 | `Invalid public key input` | Placeholder value was not replaced with a real Solana public key | Replace all placeholders with the program ID, TxL mint, and wallet public key for the selected network |
-| SSE connection opens but no data messages arrive | The stream can be healthy even when no booked fixture is actively producing updates. Streams carry only fixtures your wallet has booked, even within your bundle | Confirm the fixture is booked, check the [Schedule](/documentation/scores/schedule), keep the stream open, or use historical endpoints for completed fixtures |
+| SSE connection opens but no data messages arrive | The stream can be healthy even when no booked fixture is actively producing updates. Streams carry only fixtures your wallet has booked | Confirm the fixture is booked, check the [Schedule](/documentation/scores/schedule), keep the stream open, or use historical endpoints for completed fixtures |
 | `/api/scores/stat-validation-v4` called with `seq=0` or a random `seq` | The sequence was treated as a placeholder instead of coming from a real score record | Get a score record from snapshot, updates, historical data, or the scores stream, then pass that record's observed `Seq` or `seq` value |
 | `InvalidMainTreeProof` during validation | Timestamp, epoch day PDA, proof decoding, or fixture/update selection mismatch | Derive `daily_scores_roots` or `daily_batch_roots` from `payload.ts`, the timestamp passed to `validateFixtureForTree`, decode hashes to exactly 32 bytes, and verify you are using the intended fixture and sequence |
 | V4 validation confirms but returns `false` | Either the proof did not match the published root, or the strategy's predicate did not hold for the proven values. The instruction returns `false` in both cases instead of failing | Test with an exact predicate against the values in `payload.leaves`. If that also returns `false`, the proof did not match: check the payload, `seq`, and fixture |
@@ -159,7 +159,7 @@ When opening a support ticket, include:
 - Network: mainnet or devnet.
 - Endpoint path and HTTP status.
 - Program ID used.
-- Service level ID and duration.
+- Subscription duration.
 - Redacted transaction signature prefix/suffix.
 - For activation: the selected leagues array and whether the signed message was `txSig::jwt`.
 - For validation: fixture ID, sequence number, stat key, timestamp used, epoch day, and PDA.

@@ -129,7 +129,7 @@ async function main() {
     tokenMint,
     rpc,
     programId,
-    1,
+    1,  // Service levels are deprecated; 1 is a placeholder
     4,
     []
   );

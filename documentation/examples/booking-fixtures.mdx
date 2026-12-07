@@ -9,24 +9,23 @@ description: "Book a fixture with TxL to get its scores and odds and to validate
 
 ## Overview
 
-Booking buys your wallet a ticket for one fixture, paid once in TxL at its competition's price. Fixtures in free-tier competitions cost 0 TxL. The ticket gives your wallet three things for that fixture:
+Booking buys your wallet a ticket for one fixture, paid once in TxL at its competition's price. NFL and English Premier League (EPL) fixtures cost 0 TxL. A subscription on its own gives you an API token but no fixture's scores or odds; the ticket gives your wallet three things for that fixture:
 
-- **Streamed odds and scores.** `GET /api/odds/stream` and `GET /api/scores/stream` deliver a fixture's updates only to a wallet holding its ticket, even when its bundle covers the fixture.
-- **Scores and odds for fixtures outside your bundle.** Your subscription bundle covers the snapshot and update endpoints for its own fixtures; a booking adds a single fixture, whatever its competition.
-- **On-chain stat validation.** `validate_stat_v4` proves the fixture's stats, and `validate_odds_v4` its odds, only for a wallet holding the ticket, even when its bundle covers the fixture.
+- **Scores and odds snapshots and updates.** The scores and odds snapshot and update endpoints serve a fixture only to a wallet holding its ticket.
+- **Streamed odds and scores.** `GET /api/odds/stream` and `GET /api/scores/stream` deliver a fixture's updates only to a wallet holding its ticket.
+- **On-chain stat validation.** `validate_stat_v4` proves the fixture's stats, and `validate_odds_v4` its odds, only for a wallet holding the ticket.
 
 ## What You Need for Each Task
 
 | To do this | Subscription | Booking for the fixture |
 |------------|:------------:|:-----------------------:|
-| Read scores and odds snapshots and updates for fixtures in your bundle | Yes | No |
-| Read scores and odds snapshots and updates for a fixture outside your bundle | Yes | Yes |
-| Stream the fixture's odds and scores, in or outside your bundle | Yes | Yes |
+| Read the fixture's scores and odds snapshots and updates | Yes | Yes |
+| Stream the fixture's odds and scores | Yes | Yes |
 | Validate the fixture's stats on-chain with `validate_stat_v4` | Yes | Yes |
 | Validate the fixture's odds on-chain with `validate_odds_v4` | Yes | Yes |
 | Validate fixture details with `validate_fixture` | Yes | No |
 
-The subscription is needed in every case because the API calls that fetch data and proofs need an activated API token. Validation needs a booking even when your bundle covers the fixture: the validation instructions check for the booking, not the subscription.
+The subscription is needed in every case because the API calls that fetch data and proofs need an activated API token. The booking is what grants access to a fixture: the scores and odds endpoints and the validation instructions check for the wallet's ticket, not the subscription.
 
 ## What a Booking Gives You
 
@@ -35,16 +34,16 @@ flowchart LR
   Q["Quote<br/>GET /api/quotes/book-fixture"] --> B["book_fixture<br/>TxL paid once"]
   B --> T[("fixture_ticket<br/>your wallet + fixture ID")]
   T -->|opens| D["Odds and scores streams<br/>for the fixture"]
-  T -->|opens| R["Snapshots and updates<br/>outside your bundle"]
+  T -->|opens| R["Scores and odds<br/>snapshots and updates"]
   T -->|checked by| S["validate_stat_v4<br/>prove stats"]
   T -->|checked by| O["validate_odds_v4<br/>prove odds"]
 ```
 
 ### Scores and Odds Access
 
-Once booked, the fixture's updates arrive on `GET /api/odds/stream` and `GET /api/scores/stream`, and its snapshot and update endpoints, such as `GET /api/scores/snapshot/{fixtureId}` and `GET /api/odds/snapshot/{fixtureId}`, succeed for your API token whether or not your bundle covers the fixture. Access starts once the backend has indexed the ticket.
+Once booked, the fixture's updates arrive on `GET /api/odds/stream` and `GET /api/scores/stream`, and its snapshot and update endpoints, such as `GET /api/scores/snapshot/{fixtureId}` and `GET /api/odds/snapshot/{fixtureId}`, succeed for your API token. Access starts once the backend has indexed the ticket.
 
-Without a booking, the streams carry none of the fixture's updates, even when your bundle covers it. The snapshot and update endpoints still serve fixtures in your bundle, and return `403` for a fixture that is neither in your bundle nor booked.
+Without a booking, the streams carry none of the fixture's updates, and the scores and odds snapshot and update endpoints return `403` for the fixture.
 
 ## How a Booking Connects to Validation
 
@@ -60,7 +59,7 @@ Without a booking, the streams carry none of the fixture's updates, even when yo
 
 <Steps>
   <Step title="Get TxL">
-    Skip this step for a fixture in a free-tier competition: its quote is 0 TxL, so you need no TxL balance, only the TxL token account that [Subscribe On-Chain](/documentation/quickstart#subscribe-on-chain) creates. For other fixtures, buy TxL with USDT as described in [Purchase TxL](/documentation/quickstart#purchase-txl-optional). On devnet, request mock USDT from the program faucet first with [`request_devnet_usdt.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/request_devnet_usdt.ts).
+    Skip this step for an NFL or EPL fixture: its quote is 0 TxL, so you need no TxL balance, only the TxL token account that [Subscribe On-Chain](/documentation/quickstart#subscribe-on-chain) creates. For other fixtures, buy TxL with USDT as described in [Purchase TxL](/documentation/quickstart#purchase-txl-optional). On devnet, request mock USDT from the program faucet first with [`request_devnet_usdt.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/request_devnet_usdt.ts).
   </Step>
   <Step title="Subscribe and activate">
     Submit `subscribe` and activate an API token as in the [Quickstart](/documentation/quickstart). The booking endpoints need the guest JWT and the activated `X-Api-Token`.
@@ -139,7 +138,7 @@ The response contains:
 |-------|-------------|
 | `payload.user` | Wallet the quote was issued for. |
 | `payload.fixtureId` | Fixture being booked (u32). |
-| `payload.price` | Cost in TxL base units, the mint's smallest denomination. This is the competition's configured price, `0` for free-tier competitions. |
+| `payload.price` | Cost in TxL base units, the mint's smallest denomination. This is the competition's configured price, `0` for NFL and EPL. |
 | `payload.ts` | Quote timestamp. |
 | `payload.validity` | Validity window; `book_fixture` fails with `QuoteExpired` once it has passed. |
 | `signature` | Backend admin Ed25519 signature over the payload. |

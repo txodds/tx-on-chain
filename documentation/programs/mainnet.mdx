@@ -25,13 +25,13 @@ Do not activate a mainnet transaction on the devnet API host. A mainnet subscrip
 
 ## Activation
 
-After `subscribe(serviceLevelId, durationWeeks)` confirms, activate the API token by signing this exact message with the same wallet that submitted the transaction:
+After the `subscribe` transaction confirms, activate the API token by signing this exact message with the same wallet that submitted the transaction:
 
 ```text
 ${txSig}:${selectedLeagues.join(",")}:${jwt}
 ```
 
-For the standard free bundle, `selectedLeagues = []`, so the message is:
+`selectedLeagues` is always `[]`, so the message is:
 
 ```text
 ${txSig}::${jwt}

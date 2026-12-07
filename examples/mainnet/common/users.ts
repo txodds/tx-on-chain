@@ -212,6 +212,7 @@ async function getAtaAddress(owner: Address, mint: Address): Promise<Address> {
 /**
  * Set up a user with tokens and perform a subscription use case
  * Bypass acquisition using optional existingJwt and existingApiToken
+ * serviceLevelId: service levels are deprecated; always pass 1 as a placeholder
  */
 export async function setupUser(
   name: string,
@@ -366,7 +367,7 @@ export async function setupUser(
     throw new Error(`Invalid subscription duration: ${weeks} weeks. Must be a multiple of 4`);
   }
 
-  console.log(`[${name}] Subscribing on-chain: Level ${serviceLevelId}, Duration ${weeks} weeks`);
+  console.log(`[${name}] Subscribing on-chain: Duration ${weeks} weeks`);
 
   const { value: subBlockhash } = await rpc.getLatestBlockhash().send();
 

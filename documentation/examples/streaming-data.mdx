@@ -8,7 +8,7 @@ description: "Real-time odds and scores updates via Server-Sent Events"
 </Info>
 
 <Info>
-**Prerequisites**: Complete [Quickstart activation](/documentation/quickstart) first, and [book each fixture](/documentation/examples/booking-fixtures) you want to stream: the streams carry only booked fixtures, even within your subscription bundle. The snippets assume `jwt` is the guest JWT from `/auth/guest/start` and `apiToken` is the value returned by `/api/token/activate`.
+**Prerequisites**: Complete [Quickstart activation](/documentation/quickstart) first, and [book each fixture](/documentation/examples/booking-fixtures) you want to stream: the streams carry only booked fixtures. The snippets assume `jwt` is the guest JWT from `/auth/guest/start` and `apiToken` is the value returned by `/api/token/activate`.
 </Info>
 
 ## Stream Expectations
@@ -26,7 +26,7 @@ If the stream opens but you only see heartbeats or no data messages for a while:
 - Confirm you are using the correct network host for your subscription.
 
 <Note>
-If a stream returns `401`, renew the guest JWT from the same host and reconnect with the same `X-Api-Token`. If it returns `403`, check that the API token belongs to the same network and subscription bundle.
+If a stream returns `401`, renew the guest JWT from the same host and reconnect with the same `X-Api-Token`. If it returns `403`, check that the API token belongs to the same network.
 </Note>
 
 ## Runnable Devnet Streams
@@ -35,7 +35,7 @@ The repository includes runnable devnet stream scripts that handle activation, A
 
 | Script | Stream coverage |
 |--------|-----------------|
-| [`subscription_free_tier.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/subscription_free_tier.ts) | Fixture and odds snapshots on the free tier. |
+| [`subscription_free_tier.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/subscription_free_tier.ts) | Subscription activation, fixture and odds snapshots. |
 | [`V1_stat_validation_v4.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/V1_stat_validation_v4.ts) | Scores snapshots, V4 stat validation for a booked fixture, then a scores SSE stream. |
 | [`V1_odds_validation_v4.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/V1_odds_validation_v4.ts) | V4 odds validation for a booked fixture, then an odds SSE stream. |
 | [`historical_scores.ts`](https://github.com/txodds/tx-on-chain/blob/main/examples/devnet/scripts/historical_scores.ts) | Fetching historical score updates for completed fixtures. |

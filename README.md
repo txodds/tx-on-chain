@@ -10,7 +10,8 @@ TxLINE is a hybrid Solana on-chain and TxODDS hosted off-chain system. It suppor
 
    - The data is canonicalised so that all fixtures, odds, or scores are provably unique and can be validated on-chain using cryptographic proofs based on Merkle roots for batches of respective data published to the Solana blockchain.
    - The data is delivered in a request-response or streaming form.
-   - Subscriptions are established on-chain with `subscribe(serviceLevelId, durationWeeks)` and activated off-chain with time-limited API tokens. The free tier (NFL, MLS, English Premier League (EPL) and International Friendlies) does not require a TxL purchase; paid tiers use TxL.
+   - Subscriptions are established on-chain with `subscribe(1, durationWeeks)`, which is free, and activated off-chain with time-limited API tokens.
+   - Access to each fixture's scores and odds comes from booking it on-chain with `book_fixture`, paid once in TxL at its competition's price. NFL and English Premier League (EPL) fixtures book for 0 TxL.
 
 **Prediction-based trading** Sophisticated and highly general binary options Trading that allows users to:
 
@@ -36,11 +37,11 @@ This validation is based on the mathematical property of Merkle roots such that 
 
 Essentialy the data access layer (use case 1) allows users to front-run their trading activity (use case 2), being fully informed about actual fixture changes, odds, and score events in near real-time--with settlement available as soon as the data is fully confirmed by the published on-chain batch signatures--typically as soon as the current 5-minute interval ends and the corresponding phase of the game arrives, or at the end of the previous completed game phase if the prediction period corresponds to the 'completion phase' (such as Q3 break or break before overtime 2) of the previous active phase.
 
-## Coverage and Free Tier
+## Coverage and Pricing
 
 Current coverage and pricing are documented in the hosted docs:
 
-- [Subscription Tiers](https://txline.txodds.com/documentation/subscription-tiers) - free and paid tier IDs, delays, and 28-day pricing.
+- [Booking Fixtures](https://txline.txodds.com/documentation/examples/booking-fixtures) - per-fixture booking, quotes, and pricing.
 - [StablePrice Feed](https://txline.txodds.com/documentation/odds/odds-coverage) - covered odds competitions and downloadable soccer league list.
 - [Scores Schedule](https://txline.txodds.com/documentation/scores/schedule) - currently listed confirmed fixtures.
 
@@ -87,10 +88,11 @@ The following diagram shows how users typically move from subscription setup to 
 Use one network consistently. Devnet subscribe transactions must use the devnet API host (`https://txline-dev.txodds.com`), and mainnet subscribe transactions must use the mainnet API host (`https://txline.txodds.com`).
 
 1. **Start a guest session** - call `POST /auth/guest/start` on the matching TxLINE host to receive the guest JWT.
-2. **Purchase TxL if needed** - paid tiers use `POST /api/guest/purchase/quote`, followed by local transaction verification and signing. The free tier does not require a TxL purchase.
-3. **Subscribe on-chain** - call `program.methods.subscribe(serviceLevelId, durationWeeks)` with the `pricing_matrix` PDA and `token_treasury_v2` PDA/vault accounts.
-4. **Activate API access** - sign `${txSig}:${selectedLeagues.join(",")}:${jwt}` with the subscription wallet, then call `POST /api/token/activate` on the matching TxLINE host. For the free standard bundle, `selectedLeagues = []`, so the exact signed message is `${txSig}::${jwt}`.
-5. **Call data APIs** - send `Authorization: Bearer <guest-jwt>` and `X-Api-Token: <activated-api-token>` on fixtures, odds, and scores requests.
+2. **Purchase TxL if needed** - booking fixtures in priced competitions uses TxL, bought via `POST /api/guest/purchase/quote`, followed by local transaction verification and signing. Subscribing, and booking NFL and EPL fixtures, needs no TxL.
+3. **Subscribe on-chain** - call `program.methods.subscribe(1, durationWeeks)` with the `pricing_matrix` PDA and `token_treasury_v2` PDA/vault accounts.
+4. **Activate API access** - sign `${txSig}:${selectedLeagues.join(",")}:${jwt}` with the subscription wallet, then call `POST /api/token/activate` on the matching TxLINE host. `selectedLeagues` is always `[]`, so the exact signed message is `${txSig}::${jwt}`.
+5. **Book fixtures** - book each fixture you want scores and odds for with `book_fixture`, using a quote from `GET /api/quotes/book-fixture`.
+6. **Call data APIs** - send `Authorization: Bearer <guest-jwt>` and `X-Api-Token: <activated-api-token>` on fixtures, odds, and scores requests.
 
 ## Current Examples
 
