@@ -8,7 +8,7 @@ export type Txoracle = {
   "address": "9ExbZjAapQww1vfcisDmrngPinHTEfpjYRWMunJgcKaA",
   "metadata": {
     "name": "txoracle",
-    "version": "1.5.17",
+    "version": "1.5.19",
     "spec": "0.1.0",
     "description": "TxODDS TxLINE Data system"
   },
@@ -74,6 +74,91 @@ export type Txoracle = {
       ]
     },
     {
+      "name": "bookFixtureUsdc",
+      "discriminator": [
+        27,
+        18,
+        249,
+        107,
+        224,
+        61,
+        232,
+        203
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "fixtureTicket",
+          "writable": true
+        },
+        {
+          "name": "usdcMint"
+        },
+        {
+          "name": "userUsdcAccount",
+          "writable": true
+        },
+        {
+          "name": "usdcTreasuryVault",
+          "writable": true
+        },
+        {
+          "name": "usdcTreasuryPda"
+        },
+        {
+          "name": "instructionsSysvar"
+        },
+        {
+          "name": "tokenProgram"
+        },
+        {
+          "name": "systemProgram"
+        }
+      ],
+      "args": [
+        {
+          "name": "payload",
+          "type": {
+            "defined": {
+              "name": "bookFixtureUsdcPayload"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "closePricingMatrix",
+      "discriminator": [
+        251,
+        118,
+        215,
+        117,
+        22,
+        155,
+        38,
+        73
+      ],
+      "accounts": [
+        {
+          "name": "pricingMatrix",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "systemProgram"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "closeWorkerTicket",
       "discriminator": [
         51,
@@ -104,6 +189,323 @@ export type Txoracle = {
         {
           "name": "workerId",
           "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "initializePricingMatrix",
+      "discriminator": [
+        147,
+        32,
+        167,
+        248,
+        235,
+        57,
+        210,
+        6
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pricingMatrix",
+          "writable": true
+        },
+        {
+          "name": "systemProgram"
+        }
+      ],
+      "args": [
+        {
+          "name": "rows",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "serviceRow"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "initializeTreasuryV2",
+      "discriminator": [
+        18,
+        140,
+        152,
+        210,
+        31,
+        25,
+        22,
+        171
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "tokenTreasuryVault",
+          "writable": true
+        },
+        {
+          "name": "tokenTreasuryPda"
+        },
+        {
+          "name": "subscriptionTokenMint"
+        },
+        {
+          "name": "systemProgram"
+        },
+        {
+          "name": "tokenProgram"
+        },
+        {
+          "name": "associatedTokenProgram"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initializeUsdcTreasury",
+      "discriminator": [
+        5,
+        49,
+        154,
+        34,
+        112,
+        221,
+        151,
+        127
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "usdcTreasuryVault",
+          "writable": true
+        },
+        {
+          "name": "usdcTreasuryPda"
+        },
+        {
+          "name": "usdcMint"
+        },
+        {
+          "name": "tokenProgram"
+        },
+        {
+          "name": "associatedTokenProgram"
+        },
+        {
+          "name": "systemProgram"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initializeUsdtTreasury",
+      "discriminator": [
+        81,
+        0,
+        86,
+        241,
+        86,
+        85,
+        243,
+        74
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "usdtTreasuryVault",
+          "writable": true
+        },
+        {
+          "name": "usdtTreasuryPda"
+        },
+        {
+          "name": "usdtMint"
+        },
+        {
+          "name": "tokenProgram"
+        },
+        {
+          "name": "associatedTokenProgram"
+        },
+        {
+          "name": "systemProgram"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "insertBatchRoot",
+      "discriminator": [
+        243,
+        170,
+        208,
+        158,
+        207,
+        29,
+        237,
+        93
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "dailyBatchRoots",
+          "writable": true
+        },
+        {
+          "name": "systemProgram"
+        }
+      ],
+      "args": [
+        {
+          "name": "epochDay",
+          "type": "u16"
+        },
+        {
+          "name": "hourOfDay",
+          "type": "u8"
+        },
+        {
+          "name": "minuteOfHour",
+          "type": "u8"
+        },
+        {
+          "name": "root",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "accountBump",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "insertFixturesRoot",
+      "discriminator": [
+        18,
+        70,
+        8,
+        160,
+        75,
+        200,
+        109,
+        235
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "tenDailyFixturesRoots",
+          "docs": [
+            "Constrain the address by the seeds and verify the",
+            "discriminator and owner inside the instruction"
+          ],
+          "writable": true
+        },
+        {
+          "name": "systemProgram"
+        }
+      ],
+      "args": [
+        {
+          "name": "epochDay",
+          "type": "u16"
+        },
+        {
+          "name": "index",
+          "type": "u64"
+        },
+        {
+          "name": "root",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "insertScoresRoot",
+      "discriminator": [
+        137,
+        39,
+        242,
+        97,
+        131,
+        204,
+        100,
+        133
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "dailyScoresRoots",
+          "docs": [
+            "The address is constrained by the seeds, and we verify the",
+            "discriminator and owner inside the instruction."
+          ],
+          "writable": true
+        },
+        {
+          "name": "systemProgram"
+        }
+      ],
+      "args": [
+        {
+          "name": "epochDay",
+          "type": "u16"
+        },
+        {
+          "name": "hourOfDay",
+          "type": "u8"
+        },
+        {
+          "name": "minuteOfHour",
+          "type": "u8"
+        },
+        {
+          "name": "root",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
         }
       ]
     },
@@ -181,6 +583,52 @@ export type Txoracle = {
       ]
     },
     {
+      "name": "refundUsdt",
+      "discriminator": [
+        156,
+        156,
+        255,
+        114,
+        32,
+        213,
+        110,
+        244
+      ],
+      "accounts": [
+        {
+          "name": "backendAdmin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "recipient"
+        },
+        {
+          "name": "usdtMint"
+        },
+        {
+          "name": "recipientUsdtAccount",
+          "writable": true
+        },
+        {
+          "name": "usdtTreasuryVault",
+          "writable": true
+        },
+        {
+          "name": "usdtTreasuryPda"
+        },
+        {
+          "name": "tokenProgram"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "subscribe",
       "discriminator": [
         254,
@@ -236,6 +684,45 @@ export type Txoracle = {
         {
           "name": "weeks",
           "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "updatePricingMatrix",
+      "discriminator": [
+        177,
+        191,
+        172,
+        252,
+        42,
+        203,
+        8,
+        164
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pricingMatrix",
+          "writable": true
+        },
+        {
+          "name": "systemProgram"
+        }
+      ],
+      "args": [
+        {
+          "name": "rows",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "serviceRow"
+              }
+            }
+          }
         }
       ]
     },
@@ -461,15 +948,13 @@ export type Txoracle = {
       "accounts": [
         {
           "name": "user",
-          "writable": true,
           "signer": true
         },
         {
           "name": "ticket"
         },
         {
-          "name": "fixtureTicket",
-          "writable": true
+          "name": "fixtureTicket"
         },
         {
           "name": "instructionsSysvar"
@@ -506,7 +991,6 @@ export type Txoracle = {
       "accounts": [
         {
           "name": "user",
-          "writable": true,
           "signer": true
         },
         {
@@ -542,6 +1026,104 @@ export type Txoracle = {
         }
       ],
       "returns": "bool"
+    },
+    {
+      "name": "withdrawUsdc",
+      "discriminator": [
+        114,
+        49,
+        72,
+        184,
+        27,
+        156,
+        243,
+        155
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "adminDestination",
+          "writable": true
+        },
+        {
+          "name": "usdcTreasuryVault",
+          "writable": true
+        },
+        {
+          "name": "usdcTreasuryPda"
+        },
+        {
+          "name": "usdcMint"
+        },
+        {
+          "name": "tokenProgram"
+        },
+        {
+          "name": "associatedTokenProgram"
+        },
+        {
+          "name": "systemProgram"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "withdrawUsdt",
+      "discriminator": [
+        117,
+        75,
+        94,
+        162,
+        178,
+        92,
+        19,
+        141
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "adminDestination",
+          "writable": true
+        },
+        {
+          "name": "usdtTreasuryVault",
+          "writable": true
+        },
+        {
+          "name": "usdtTreasuryPda"
+        },
+        {
+          "name": "usdtMint"
+        },
+        {
+          "name": "tokenProgram"
+        },
+        {
+          "name": "associatedTokenProgram"
+        },
+        {
+          "name": "systemProgram"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
     }
   ],
   "accounts": [
@@ -658,8 +1240,8 @@ export type Txoracle = {
     },
     {
       "code": 6014,
-      "name": "ffex1",
-      "msg": "For future expansion"
+      "name": "stakeStillLocked",
+      "msg": "Stake is still locked and cannot be withdrawn yet."
     },
     {
       "code": 6015,
@@ -728,28 +1310,28 @@ export type Txoracle = {
     },
     {
       "code": 6028,
-      "name": "ffex2",
-      "msg": "For future expansion"
+      "name": "tradeNotActive",
+      "msg": "Trade not active"
     },
     {
       "code": 6029,
-      "name": "ffex3",
-      "msg": "For future expansion"
+      "name": "invalidTrader",
+      "msg": "Invalid trader"
     },
     {
       "code": 6030,
-      "name": "ffex4",
-      "msg": "For future expansion"
+      "name": "winnerMismatch",
+      "msg": "Winner mismatch"
     },
     {
       "code": 6031,
-      "name": "ffex5",
-      "msg": "For future expansion"
+      "name": "tradeTermsMismatch",
+      "msg": "Trade terms mismatch"
     },
     {
       "code": 6032,
-      "name": "ffex6",
-      "msg": "For future expansion"
+      "name": "unauthorizedSettler",
+      "msg": "Unauthorized settler"
     },
     {
       "code": 6033,
@@ -813,8 +1395,8 @@ export type Txoracle = {
     },
     {
       "code": 6045,
-      "name": "ffex7",
-      "msg": "For future expansion"
+      "name": "insufficientLiquidity",
+      "msg": "Insufficient liquidity"
     },
     {
       "code": 6046,
@@ -823,8 +1405,8 @@ export type Txoracle = {
     },
     {
       "code": 6047,
-      "name": "ffex8",
-      "msg": "For future expansion"
+      "name": "invalidExpiration",
+      "msg": "Invalid expiration"
     },
     {
       "code": 6048,
@@ -838,18 +1420,18 @@ export type Txoracle = {
     },
     {
       "code": 6050,
-      "name": "ffex9",
-      "msg": "For future expansion"
+      "name": "intentNotActive",
+      "msg": "Intent not active"
     },
     {
       "code": 6051,
-      "name": "ffex10",
-      "msg": "For future expansion"
+      "name": "orderNotYetExpired",
+      "msg": "Order not yet expired"
     },
     {
       "code": 6052,
-      "name": "ffex11",
-      "msg": "For future expansion"
+      "name": "termsMismatch",
+      "msg": "Terms mismatch"
     },
     {
       "code": 6053,
@@ -903,8 +1485,8 @@ export type Txoracle = {
     },
     {
       "code": 6063,
-      "name": "ffex12",
-      "msg": "For future expansion"
+      "name": "tradeTooSmall",
+      "msg": "Trade too small"
     },
     {
       "code": 6064,
@@ -1045,6 +1627,16 @@ export type Txoracle = {
       "code": 6091,
       "name": "missingZeroMask",
       "msg": "Missing zeromask"
+    },
+    {
+      "code": 6092,
+      "name": "invalidFixtureId",
+      "msg": "Invalid fixtureId"
+    },
+    {
+      "code": 6093,
+      "name": "invalidRoot",
+      "msg": "Invalid root"
     }
   ],
   "types": [
@@ -1135,6 +1727,38 @@ export type Txoracle = {
           {
             "name": "price",
             "type": "u32"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "validity",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bookFixtureUsdcPayload",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "fixtureId",
+            "type": "u32"
+          },
+          {
+            "name": "price",
+            "type": "u64"
           },
           {
             "name": "ts",
@@ -1345,6 +1969,13 @@ export type Txoracle = {
             "type": "i32"
           }
         ]
+      }
+    },
+    {
+      "name": "marketIntentParams",
+      "type": {
+        "kind": "struct",
+        "fields": []
       }
     },
     {
@@ -1599,6 +2230,59 @@ export type Txoracle = {
       }
     },
     {
+      "name": "scoresBatchSummary",
+      "docs": [
+        "The summary for a single fixture's scores events within a 5-minute batch.",
+        "This contains the root of the sub-tree of all events for that fixture."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "fixtureId",
+            "type": "i64"
+          },
+          {
+            "name": "updateStats",
+            "type": {
+              "defined": {
+                "name": "scoresUpdateStats"
+              }
+            }
+          },
+          {
+            "name": "eventsSubTreeRoot",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "scoresUpdateStats",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "updateCount",
+            "type": "i32"
+          },
+          {
+            "name": "minTimestamp",
+            "type": "i64"
+          },
+          {
+            "name": "maxTimestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
       "name": "serviceRow",
       "type": {
         "kind": "struct",
@@ -1722,6 +2406,41 @@ export type Txoracle = {
                 }
               }
             ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "statTerm",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "statToProve",
+            "type": {
+              "defined": {
+                "name": "scoreStat"
+              }
+            }
+          },
+          {
+            "name": "eventStatRoot",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "statProof",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "proofNode"
+                }
+              }
+            }
           }
         ]
       }
@@ -1927,6 +2646,11 @@ export type Txoracle = {
       "value": "1000000000.0"
     },
     {
+      "name": "minDepositTokens",
+      "type": "u64",
+      "value": "1000000"
+    },
+    {
       "name": "minUserBalance",
       "type": "u64",
       "value": "1000000"
@@ -1935,6 +2659,11 @@ export type Txoracle = {
       "name": "programAdminPubkey",
       "type": "pubkey",
       "value": "GbUDHMkPnPiZ8tgqZGjrL4tLxyEBnMCjMLukrx5fz9p6"
+    },
+    {
+      "name": "stakeAmount",
+      "type": "u64",
+      "value": "250000000"
     },
     {
       "name": "subscriptionDuration",
@@ -1965,6 +2694,11 @@ export type Txoracle = {
       "name": "txlineMint",
       "type": "pubkey",
       "value": "Zhw9TVKp68a1QrftncMSd6ELXKDtpVMNuMGr1jNwdeL"
+    },
+    {
+      "name": "usdcMint",
+      "type": "pubkey",
+      "value": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
     },
     {
       "name": "usdtDecimalsFactor",

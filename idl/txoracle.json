@@ -2,7 +2,7 @@
   "address": "9ExbZjAapQww1vfcisDmrngPinHTEfpjYRWMunJgcKaA",
   "metadata": {
     "name": "txoracle",
-    "version": "1.5.17",
+    "version": "1.5.19",
     "spec": "0.1.0",
     "description": "TxODDS TxLINE Data system"
   },
@@ -68,6 +68,91 @@
       ]
     },
     {
+      "name": "book_fixture_usdc",
+      "discriminator": [
+        27,
+        18,
+        249,
+        107,
+        224,
+        61,
+        232,
+        203
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "fixture_ticket",
+          "writable": true
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "user_usdc_account",
+          "writable": true
+        },
+        {
+          "name": "usdc_treasury_vault",
+          "writable": true
+        },
+        {
+          "name": "usdc_treasury_pda"
+        },
+        {
+          "name": "instructions_sysvar"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "payload",
+          "type": {
+            "defined": {
+              "name": "BookFixtureUsdcPayload"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "close_pricing_matrix",
+      "discriminator": [
+        251,
+        118,
+        215,
+        117,
+        22,
+        155,
+        38,
+        73
+      ],
+      "accounts": [
+        {
+          "name": "pricing_matrix",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "close_worker_ticket",
       "discriminator": [
         51,
@@ -98,6 +183,323 @@
         {
           "name": "_worker_id",
           "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "initialize_pricing_matrix",
+      "discriminator": [
+        147,
+        32,
+        167,
+        248,
+        235,
+        57,
+        210,
+        6
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pricing_matrix",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "rows",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "ServiceRow"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize_treasury_v2",
+      "discriminator": [
+        18,
+        140,
+        152,
+        210,
+        31,
+        25,
+        22,
+        171
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_treasury_vault",
+          "writable": true
+        },
+        {
+          "name": "token_treasury_pda"
+        },
+        {
+          "name": "subscription_token_mint"
+        },
+        {
+          "name": "system_program"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize_usdc_treasury",
+      "discriminator": [
+        5,
+        49,
+        154,
+        34,
+        112,
+        221,
+        151,
+        127
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "usdc_treasury_vault",
+          "writable": true
+        },
+        {
+          "name": "usdc_treasury_pda"
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize_usdt_treasury",
+      "discriminator": [
+        81,
+        0,
+        86,
+        241,
+        86,
+        85,
+        243,
+        74
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "usdt_treasury_vault",
+          "writable": true
+        },
+        {
+          "name": "usdt_treasury_pda"
+        },
+        {
+          "name": "usdt_mint"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "insert_batch_root",
+      "discriminator": [
+        243,
+        170,
+        208,
+        158,
+        207,
+        29,
+        237,
+        93
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "daily_batch_roots",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "epoch_day",
+          "type": "u16"
+        },
+        {
+          "name": "hour_of_day",
+          "type": "u8"
+        },
+        {
+          "name": "minute_of_hour",
+          "type": "u8"
+        },
+        {
+          "name": "root",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "account_bump",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "insert_fixtures_root",
+      "discriminator": [
+        18,
+        70,
+        8,
+        160,
+        75,
+        200,
+        109,
+        235
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "ten_daily_fixtures_roots",
+          "docs": [
+            "Constrain the address by the seeds and verify the",
+            "discriminator and owner inside the instruction"
+          ],
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "epoch_day",
+          "type": "u16"
+        },
+        {
+          "name": "index",
+          "type": "u64"
+        },
+        {
+          "name": "root",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "insert_scores_root",
+      "discriminator": [
+        137,
+        39,
+        242,
+        97,
+        131,
+        204,
+        100,
+        133
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "daily_scores_roots",
+          "docs": [
+            "The address is constrained by the seeds, and we verify the",
+            "discriminator and owner inside the instruction."
+          ],
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "epoch_day",
+          "type": "u16"
+        },
+        {
+          "name": "hour_of_day",
+          "type": "u8"
+        },
+        {
+          "name": "minute_of_hour",
+          "type": "u8"
+        },
+        {
+          "name": "root",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
         }
       ]
     },
@@ -175,6 +577,52 @@
       ]
     },
     {
+      "name": "refund_usdt",
+      "discriminator": [
+        156,
+        156,
+        255,
+        114,
+        32,
+        213,
+        110,
+        244
+      ],
+      "accounts": [
+        {
+          "name": "backend_admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "recipient"
+        },
+        {
+          "name": "usdt_mint"
+        },
+        {
+          "name": "recipient_usdt_account",
+          "writable": true
+        },
+        {
+          "name": "usdt_treasury_vault",
+          "writable": true
+        },
+        {
+          "name": "usdt_treasury_pda"
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "subscribe",
       "discriminator": [
         254,
@@ -230,6 +678,45 @@
         {
           "name": "weeks",
           "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "update_pricing_matrix",
+      "discriminator": [
+        177,
+        191,
+        172,
+        252,
+        42,
+        203,
+        8,
+        164
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pricing_matrix",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "rows",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "ServiceRow"
+              }
+            }
+          }
         }
       ]
     },
@@ -455,15 +942,13 @@
       "accounts": [
         {
           "name": "user",
-          "writable": true,
           "signer": true
         },
         {
           "name": "ticket"
         },
         {
-          "name": "fixture_ticket",
-          "writable": true
+          "name": "fixture_ticket"
         },
         {
           "name": "instructions_sysvar"
@@ -500,7 +985,6 @@
       "accounts": [
         {
           "name": "user",
-          "writable": true,
           "signer": true
         },
         {
@@ -536,6 +1020,104 @@
         }
       ],
       "returns": "bool"
+    },
+    {
+      "name": "withdraw_usdc",
+      "discriminator": [
+        114,
+        49,
+        72,
+        184,
+        27,
+        156,
+        243,
+        155
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "admin_destination",
+          "writable": true
+        },
+        {
+          "name": "usdc_treasury_vault",
+          "writable": true
+        },
+        {
+          "name": "usdc_treasury_pda"
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "withdraw_usdt",
+      "discriminator": [
+        117,
+        75,
+        94,
+        162,
+        178,
+        92,
+        19,
+        141
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "admin_destination",
+          "writable": true
+        },
+        {
+          "name": "usdt_treasury_vault",
+          "writable": true
+        },
+        {
+          "name": "usdt_treasury_pda"
+        },
+        {
+          "name": "usdt_mint"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
     }
   ],
   "accounts": [
@@ -652,8 +1234,8 @@
     },
     {
       "code": 6014,
-      "name": "FFEX1",
-      "msg": "For future expansion"
+      "name": "StakeStillLocked",
+      "msg": "Stake is still locked and cannot be withdrawn yet."
     },
     {
       "code": 6015,
@@ -722,28 +1304,28 @@
     },
     {
       "code": 6028,
-      "name": "FFEX2",
-      "msg": "For future expansion"
+      "name": "TradeNotActive",
+      "msg": "Trade not active"
     },
     {
       "code": 6029,
-      "name": "FFEX3",
-      "msg": "For future expansion"
+      "name": "InvalidTrader",
+      "msg": "Invalid trader"
     },
     {
       "code": 6030,
-      "name": "FFEX4",
-      "msg": "For future expansion"
+      "name": "WinnerMismatch",
+      "msg": "Winner mismatch"
     },
     {
       "code": 6031,
-      "name": "FFEX5",
-      "msg": "For future expansion"
+      "name": "TradeTermsMismatch",
+      "msg": "Trade terms mismatch"
     },
     {
       "code": 6032,
-      "name": "FFEX6",
-      "msg": "For future expansion"
+      "name": "UnauthorizedSettler",
+      "msg": "Unauthorized settler"
     },
     {
       "code": 6033,
@@ -807,8 +1389,8 @@
     },
     {
       "code": 6045,
-      "name": "FFEX7",
-      "msg": "For future expansion"
+      "name": "InsufficientLiquidity",
+      "msg": "Insufficient liquidity"
     },
     {
       "code": 6046,
@@ -817,8 +1399,8 @@
     },
     {
       "code": 6047,
-      "name": "FFEX8",
-      "msg": "For future expansion"
+      "name": "InvalidExpiration",
+      "msg": "Invalid expiration"
     },
     {
       "code": 6048,
@@ -832,18 +1414,18 @@
     },
     {
       "code": 6050,
-      "name": "FFEX9",
-      "msg": "For future expansion"
+      "name": "IntentNotActive",
+      "msg": "Intent not active"
     },
     {
       "code": 6051,
-      "name": "FFEX10",
-      "msg": "For future expansion"
+      "name": "OrderNotYetExpired",
+      "msg": "Order not yet expired"
     },
     {
       "code": 6052,
-      "name": "FFEX11",
-      "msg": "For future expansion"
+      "name": "TermsMismatch",
+      "msg": "Terms mismatch"
     },
     {
       "code": 6053,
@@ -897,8 +1479,8 @@
     },
     {
       "code": 6063,
-      "name": "FFEX12",
-      "msg": "For future expansion"
+      "name": "TradeTooSmall",
+      "msg": "Trade too small"
     },
     {
       "code": 6064,
@@ -1039,6 +1621,16 @@
       "code": 6091,
       "name": "MissingZeroMask",
       "msg": "Missing zeromask"
+    },
+    {
+      "code": 6092,
+      "name": "InvalidFixtureId",
+      "msg": "Invalid fixtureId"
+    },
+    {
+      "code": 6093,
+      "name": "InvalidRoot",
+      "msg": "Invalid root"
     }
   ],
   "types": [
@@ -1129,6 +1721,38 @@
           {
             "name": "price",
             "type": "u32"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "validity",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BookFixtureUsdcPayload",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "fixture_id",
+            "type": "u32"
+          },
+          {
+            "name": "price",
+            "type": "u64"
           },
           {
             "name": "ts",
@@ -1339,6 +1963,13 @@
             "type": "i32"
           }
         ]
+      }
+    },
+    {
+      "name": "MarketIntentParams",
+      "type": {
+        "kind": "struct",
+        "fields": []
       }
     },
     {
@@ -1593,6 +2224,59 @@
       }
     },
     {
+      "name": "ScoresBatchSummary",
+      "docs": [
+        "The summary for a single fixture's scores events within a 5-minute batch.",
+        "This contains the root of the sub-tree of all events for that fixture."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "fixture_id",
+            "type": "i64"
+          },
+          {
+            "name": "update_stats",
+            "type": {
+              "defined": {
+                "name": "ScoresUpdateStats"
+              }
+            }
+          },
+          {
+            "name": "events_sub_tree_root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ScoresUpdateStats",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "update_count",
+            "type": "i32"
+          },
+          {
+            "name": "min_timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "max_timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
       "name": "ServiceRow",
       "type": {
         "kind": "struct",
@@ -1716,6 +2400,41 @@
                 }
               }
             ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "StatTerm",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "stat_to_prove",
+            "type": {
+              "defined": {
+                "name": "ScoreStat"
+              }
+            }
+          },
+          {
+            "name": "event_stat_root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "stat_proof",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "ProofNode"
+                }
+              }
+            }
           }
         ]
       }
@@ -1921,6 +2640,11 @@
       "value": "1000000000.0"
     },
     {
+      "name": "MIN_DEPOSIT_TOKENS",
+      "type": "u64",
+      "value": "1000000"
+    },
+    {
       "name": "MIN_USER_BALANCE",
       "type": "u64",
       "value": "1000000"
@@ -1929,6 +2653,11 @@
       "name": "PROGRAM_ADMIN_PUBKEY",
       "type": "pubkey",
       "value": "GbUDHMkPnPiZ8tgqZGjrL4tLxyEBnMCjMLukrx5fz9p6"
+    },
+    {
+      "name": "STAKE_AMOUNT",
+      "type": "u64",
+      "value": "250000000"
     },
     {
       "name": "SUBSCRIPTION_DURATION",
@@ -1959,6 +2688,11 @@
       "name": "TXLINE_MINT",
       "type": "pubkey",
       "value": "Zhw9TVKp68a1QrftncMSd6ELXKDtpVMNuMGr1jNwdeL"
+    },
+    {
+      "name": "USDC_MINT",
+      "type": "pubkey",
+      "value": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
     },
     {
       "name": "USDT_DECIMALS_FACTOR",
